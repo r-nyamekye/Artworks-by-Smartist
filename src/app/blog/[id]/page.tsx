@@ -1,4 +1,6 @@
+import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import { siteConfig } from "@/config";
 import { supabasePublic } from "@/lib/supabase";
 import { formatBlogDate } from "@/lib/formatDate";
 import BlogDetailClient, { BlogPost } from "./BlogDetailClient";
@@ -7,6 +9,89 @@ export const revalidate = 0;
 
 const UUID_REGEX =
   /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+function truncateDescription(text: string | null | undefined, max = 155): string {
+  const cleaned = (text || "").replace(/\s+/g, " ").trim();
+  if (!cleaned) return `Read this article from ${siteConfig.name}.`;
+  return cleaned.length > max ? `${cleaned.slice(0, max - 1).trimEnd()}…` : cleaned;
+}
+
+async function fetchBlogById(id: string): Promise<{ item: any | null; errored: boolean }> {
+  let foundItem: any = null;
+  let queryErrored = false;
+
+  if (supabasePublic) {
+    if (UUID_REGEX.test(id)) {
+      const { data, error } = await supabasePublic
+        .from("blogs")
+        .select("*")
+        .eq("id", id)
+        .maybeSingle();
+      if (error) queryErrored = true;
+      if (!error && data) foundItem = data;
+    }
+
+    if (!foundItem) {
+      const { data, error } = await supabasePublic
+        .from("blogs")
+        .select("*")
+        .eq("_id", id)
+        .maybeSingle();
+      if (error) queryErrored = true;
+      if (!error && data) foundItem = data;
+    }
+  }
+
+  return { item: foundItem, errored: queryErrored };
+}
+
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ id: string }>;
+}): Promise<Metadata> {
+  const { id } = await params;
+  try {
+    const { item } = await fetchBlogById(id);
+    if (!item) {
+      return {
+        title: "Article Not Found",
+        alternates: { canonical: `${siteConfig.url}/blog/${encodeURIComponent(id)}` },
+      };
+    }
+
+    const title = item.title || "Featured Artwork & Story";
+    const description = truncateDescription(item.description);
+    const canonical = `${siteConfig.url}/blog/${encodeURIComponent(String(item.id || id))}`;
+    const images = item.image ? [{ url: item.image, alt: title }] : undefined;
+
+    return {
+      title,
+      description,
+      alternates: { canonical },
+      openGraph: {
+        title,
+        description,
+        url: canonical,
+        siteName: siteConfig.name,
+        type: "article",
+        ...(images ? { images } : {}),
+      },
+      twitter: {
+        card: images ? "summary_large_image" : "summary",
+        title,
+        description,
+        ...(item.image ? { images: [item.image] } : {}),
+      },
+    };
+  } catch {
+    return {
+      title: "Blog Article",
+      description: `Read pencil art stories and tutorials from ${siteConfig.name}.`,
+      alternates: { canonical: `${siteConfig.url}/blog/${encodeURIComponent(id)}` },
+    };
+  }
+}
 
 interface PageProps {
   params: Promise<{ id: string }>;
@@ -36,30 +121,7 @@ export default async function BlogPostPage({ params, searchParams }: PageProps) 
   let serverResolved = false;
 
   try {
-    let foundItem: any = null;
-    let queryErrored = false;
-
-    if (supabasePublic) {
-      if (UUID_REGEX.test(id)) {
-        const { data, error } = await supabasePublic
-          .from("blogs")
-          .select("*")
-          .eq("id", id)
-          .maybeSingle();
-        if (error) queryErrored = true;
-        if (!error && data) foundItem = data;
-      }
-
-      if (!foundItem) {
-        const { data, error } = await supabasePublic
-          .from("blogs")
-          .select("*")
-          .eq("_id", id)
-          .maybeSingle();
-        if (error) queryErrored = true;
-        if (!error && data) foundItem = data;
-      }
-    }
+    const { item: foundItem, errored: queryErrored } = await fetchBlogById(id);
 
     if (foundItem) {
       initialBlog = mapBlogPost(foundItem, id);

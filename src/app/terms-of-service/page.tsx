@@ -1,5 +1,13 @@
+import type { Metadata } from "next";
+import { siteConfig } from "@/config";
 import { supabase } from "@/lib/supabase";
 import { sanitize } from "@/lib/sanitize";
+
+export const metadata: Metadata = {
+  title: "Terms of Service",
+  description: `Terms of service for ${siteConfig.name}.`,
+  alternates: { canonical: `${siteConfig.url}/terms-of-service` },
+};
 
 export const revalidate = 0;
 

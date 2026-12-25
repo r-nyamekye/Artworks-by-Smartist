@@ -1,5 +1,13 @@
+import type { Metadata } from "next";
+import { siteConfig } from "@/config";
 import { supabase } from "@/lib/supabase";
 import GalleryClient, { Product } from "./GalleryClient";
+
+export const metadata: Metadata = {
+  title: "Artwork Gallery",
+  description: `Browse hyper-realistic pencil portraits, charcoal drawings, and original artworks by ${siteConfig.name}.`,
+  alternates: { canonical: `${siteConfig.url}/gallery` },
+};
 
 export const revalidate = 0;
 

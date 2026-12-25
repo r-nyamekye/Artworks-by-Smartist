@@ -1,5 +1,13 @@
+import type { Metadata } from "next";
+import { siteConfig } from "@/config";
 import { supabase } from "@/lib/supabase";
 import { sanitize } from "@/lib/sanitize";
+
+export const metadata: Metadata = {
+  title: "Privacy Policy",
+  description: `Privacy policy for ${siteConfig.name}.`,
+  alternates: { canonical: `${siteConfig.url}/privacy-policy` },
+};
 
 export const revalidate = 0;
 

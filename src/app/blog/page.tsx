@@ -1,6 +1,14 @@
+import type { Metadata } from "next";
+import { siteConfig } from "@/config";
 import { supabasePublic } from "@/lib/supabase";
 import { formatBlogDate } from "@/lib/formatDate";
 import BlogListClient, { BlogListItem } from "./BlogListClient";
+
+export const metadata: Metadata = {
+  title: "Blog",
+  description: `Stories, drawing insights, and updates from the pencil art studio at ${siteConfig.name}.`,
+  alternates: { canonical: `${siteConfig.url}/blog` },
+};
 
 export const revalidate = 0;
 

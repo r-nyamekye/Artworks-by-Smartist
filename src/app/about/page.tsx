@@ -1,6 +1,14 @@
+import type { Metadata } from "next";
+import { siteConfig } from "@/config";
 import Container from "@/ui/Container";
 import { supabase } from "@/lib/supabase";
 import { sanitize } from "@/lib/sanitize";
+
+export const metadata: Metadata = {
+  title: "About",
+  description: `Learn the story, artistic mission, and achievements behind ${siteConfig.name}.`,
+  alternates: { canonical: `${siteConfig.url}/about` },
+};
 
 export const revalidate = 0; // Disable caching for dynamic content
 
