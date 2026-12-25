@@ -1,8 +1,13 @@
-import { MetadataRoute } from "next";
-import { supabase } from "@/lib/supabase";
+import type { MetadataRoute } from "next";
+import { siteConfig } from "@/config";
+import { supabasePublic } from "@/lib/supabase";
+
+export const revalidate = 3600;
+
+const PAGE_SIZE = 1000;
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const baseUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://artworksbysmartist.com";
+  const baseUrl = siteConfig.url;
 
   const staticRoutes: MetadataRoute.Sitemap = [
     {
@@ -27,6 +32,12 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       url: `${baseUrl}/tutorials`,
       lastModified: new Date(),
       changeFrequency: "weekly",
+      priority: 0.8,
+    },
+    {
+      url: `${baseUrl}/artist-spotlights`,
+      lastModified: new Date(),
+      changeFrequency: "monthly",
       priority: 0.8,
     },
     {
@@ -68,21 +79,34 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   ];
 
   try {
-    if (supabase) {
-      const { data: blogs } = await supabase
-        .from("blogs")
-        .select("id, created_at")
-        .limit(50);
+    if (supabasePublic) {
+      const blogRoutes: MetadataRoute.Sitemap = [];
+      let offset = 0;
 
-      if (blogs && blogs.length > 0) {
-        const blogRoutes: MetadataRoute.Sitemap = blogs.map((post: any) => ({
-          url: `${baseUrl}/blog/${post.id}`,
-          lastModified: post.created_at ? new Date(post.created_at) : new Date(),
-          changeFrequency: "monthly",
-          priority: 0.7,
-        }));
-        return [...staticRoutes, ...blogRoutes];
+      while (true) {
+        const { data: blogs, error } = await supabasePublic
+          .from("blogs")
+          .select("id, created_at")
+          .order("created_at", { ascending: false })
+          .order("id", { ascending: false })
+          .range(offset, offset + PAGE_SIZE - 1);
+
+        if (error || !blogs || blogs.length === 0) break;
+
+        for (const post of blogs as Array<{ id: string; created_at?: string }>) {
+          blogRoutes.push({
+            url: `${baseUrl}/blog/${encodeURIComponent(String(post.id))}`,
+            lastModified: post.created_at ? new Date(post.created_at) : new Date(),
+            changeFrequency: "monthly",
+            priority: 0.7,
+          });
+        }
+
+        if (blogs.length < PAGE_SIZE) break;
+        offset += PAGE_SIZE;
       }
+
+      return [...staticRoutes, ...blogRoutes];
     }
   } catch {
     // Return static routes if database is unreachable during sitemap generation
