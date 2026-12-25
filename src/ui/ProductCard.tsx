@@ -25,6 +25,7 @@ const ProductCard = ({ item }: Props) => {
   const [isOpen, setIsOpen] = useState(false);
   const open = () => setIsOpen(true);
   const close = () => setIsOpen(false);
+  const altText = item?.name ? `${item.name} pencil artwork` : "Pencil artwork by Smartist";
 
   return (
     <div className="rounded-xl bg-white shadow-sm overflow-hidden transition-all duration-300 cursor-pointer hover:shadow-xl hover:-translate-y-1">
@@ -32,7 +33,7 @@ const ProductCard = ({ item }: Props) => {
         <img
           onClick={open}
           src={item?.images[0]}
-          alt=""
+          alt={altText}
           className="w-full h-full rounded-lg object-cover transition-transform duration-500 group-hover:scale-110"
         />
         {/* Subtle overlay on hover */}
@@ -59,6 +60,7 @@ const ProductCard = ({ item }: Props) => {
                   <div>
                     <img
                       src={item?.images[0]}
+                      alt={altText}
                       className="w-full object-cover rounded-lg h-full md:h-[500px] lg:h-[600px]"
                     />
                   </div>
