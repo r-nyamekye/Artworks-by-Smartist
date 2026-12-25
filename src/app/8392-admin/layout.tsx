@@ -3,7 +3,7 @@ import { useState, useEffect } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { supabase } from "@/lib/supabase";
-import { LayoutDashboard, Image as ImageIcon, FileText, Video, Users, FileEdit, LogOut, ChevronLeft, ChevronRight, MessageSquare, Quote, Globe } from "lucide-react";
+import { LayoutDashboard, Image as ImageIcon, FileText, Video, Users, FileEdit, LogOut, ChevronLeft, ChevronRight, MessageSquare, Quote, Globe, Award } from "lucide-react";
 import toast from "react-hot-toast";
 import { useConfirm } from "@/context/ConfirmContext";
 
@@ -66,6 +66,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
     { name: "Messages", href: "/8392-admin/messages", icon: MessageSquare, badge: unreadMessages },
     { name: "Subscribers", href: "/8392-admin/subscribers", icon: Users },
     { name: "About Page", href: "/8392-admin/about", icon: FileEdit },
+    { name: "Achievements", href: "/8392-admin/achievements", icon: Award },
     { name: "Policies", href: "/8392-admin/policies", icon: FileText },
   ];
 
