@@ -40,7 +40,8 @@ WHERE t.schemaname = 'public'
 UNION ALL
 
 -- 2. Admin-only write policies (and UPDATE/DELETE/ALL on visitor-insert tables)
---    that allow non-admins without requiring is_admin() or service_role
+--    that allow non-admins. A policy is safe only if it requires is_admin(), or is strictly
+--    service_role-only: 'service_role OR authenticated' is NOT safe.
 SELECT
   p.schemaname,
   p.tablename,
@@ -88,14 +89,14 @@ WHERE p.permissive = 'PERMISSIVE'
   )
   AND NOT (
     -- For INSERT, with_check must restrict to admin
-    (p.cmd = 'INSERT' AND coalesce(p.with_check, '') ~* '(is_admin\s*\(|service_role)')
+    (p.cmd = 'INSERT' AND (coalesce(p.with_check, '') ~* 'is_admin\s*\(' OR (coalesce(p.with_check, '') ~* 'service_role' AND coalesce(p.with_check, '') !~* '(authenticated|anon)')))
     -- For DELETE, qual must restrict to admin
-    OR (p.cmd = 'DELETE' AND coalesce(p.qual, '') ~* '(is_admin\s*\(|service_role)')
+    OR (p.cmd = 'DELETE' AND (coalesce(p.qual, '') ~* 'is_admin\s*\(' OR (coalesce(p.qual, '') ~* 'service_role' AND coalesce(p.qual, '') !~* '(authenticated|anon)')))
     -- For UPDATE / ALL, qual must restrict to admin AND with_check (if present) must restrict to admin
     OR (
       p.cmd IN ('UPDATE', 'ALL')
-      AND coalesce(p.qual, '') ~* '(is_admin\s*\(|service_role)'
-      AND (p.with_check IS NULL OR p.with_check ~* '(is_admin\s*\(|service_role)')
+      AND (coalesce(p.qual, '') ~* 'is_admin\s*\(' OR (coalesce(p.qual, '') ~* 'service_role' AND coalesce(p.qual, '') !~* '(authenticated|anon)'))
+      AND (p.with_check IS NULL OR (p.with_check ~* 'is_admin\s*\(' OR (p.with_check ~* 'service_role' AND p.with_check !~* '(authenticated|anon)')))
     )
   )
 
