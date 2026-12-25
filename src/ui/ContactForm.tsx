@@ -48,6 +48,18 @@ const ContactForm: React.FC = () => {
     }
 
     try {
+      const serviceId = process.env.NEXT_PUBLIC_EMAILJS_SERVICE_ID;
+      const templateId = process.env.NEXT_PUBLIC_EMAILJS_TEMPLATE_ID;
+      const publicKey = process.env.NEXT_PUBLIC_EMAILJS_PUBLIC_KEY;
+
+      if (!serviceId || !templateId || !publicKey) {
+        toast.error(
+          "Contact form email service is not configured. Please try again later or email us directly."
+        );
+        setIsSubmitting(false);
+        return;
+      }
+
       const verification = await verifyTurnstileToken(turnstileToken);
       if (!verification.ok) {
         toast.error(verification.error || "Please complete the verification check.");
@@ -66,8 +78,8 @@ const ContactForm: React.FC = () => {
         throw new Error(supabaseError.message);
       }
 
-      await emailjs.sendForm("service_x2u2tri", "template_atwkta1", form.current, {
-        publicKey: "Q9Oc4bdc8IbQl5xEZ"
+      await emailjs.sendForm(serviceId, templateId, form.current, {
+        publicKey,
       });
 
       toast.success("Your message has been sent successfully!");
