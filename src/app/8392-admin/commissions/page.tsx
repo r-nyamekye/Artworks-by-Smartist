@@ -5,10 +5,11 @@ import toast from "react-hot-toast";
 import { Trash2, CheckCircle, ExternalLink, Image as ImageIcon, FileText } from "lucide-react";
 import Loading from "@/ui/Loading";
 import { useRouter } from "next/navigation";
+import { CommissionRow } from "@/lib/types";
 
 export default function CommissionsManager() {
   const router = useRouter();
-  const [commissions, setCommissions] = useState<any[]>([]);
+  const [commissions, setCommissions] = useState<CommissionRow[]>([]);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
@@ -78,7 +79,7 @@ export default function CommissionsManager() {
                     <div className="text-sm text-gray-500">{item.email}</div>
                     {item.phone && <div className="text-sm text-gray-500">{item.phone}</div>}
                     <div className="text-xs text-gray-400 mt-1">
-                      {new Date(item.created_at).toLocaleDateString()}
+                      {item.created_at ? new Date(item.created_at).toLocaleDateString() : "—"}
                     </div>
                   </td>
                   <td className="p-4 align-top">
@@ -144,7 +145,7 @@ export default function CommissionsManager() {
               <div className="flex justify-between items-start border-b border-gray-100 pb-3">
                 <div>
                   <h3 className="font-semibold text-gray-900">{item.name}</h3>
-                  <div className="text-xs text-gray-500 mt-1">{new Date(item.created_at).toLocaleDateString()}</div>
+                  <div className="text-xs text-gray-500 mt-1">{item.created_at ? new Date(item.created_at).toLocaleDateString() : "—"}</div>
                 </div>
                 <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-[10px] font-medium capitalize ${
                   item.status === 'pending' ? 'bg-yellow-100 text-yellow-800' :

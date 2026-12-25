@@ -4,6 +4,7 @@ import YouTube from "react-youtube";
 import { supabase } from "@/lib/supabase";
 import Loading from "@/ui/Loading";
 import { SocialEmbed } from "@/ui/SocialEmbed";
+import { TutorialRow } from "@/lib/types";
 
 interface TutorialVideo {
   id: string;
@@ -28,11 +29,11 @@ export default function TutorialsPage() {
         const { data, error } = await supabase.from("tutorials").select("*");
         if (error) throw error;
         // Transform data
-        const transformed: TutorialVideo[] = (data || []).map((item: any) => ({
+        const transformed: TutorialVideo[] = ((data as TutorialRow[]) || []).map((item) => ({
           id: item._id || item.id,
           title: item.title,
           youtubeId: item.youtube_id,
-          description: item.description,
+          description: item.description || "",
           social_post_url: item.social_post_url || "",
           date: new Date(item.created_at).toLocaleDateString("en-US", {
             month: "long",

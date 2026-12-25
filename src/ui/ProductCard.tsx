@@ -15,7 +15,6 @@ interface ProductItem {
   name?: string;
   images: string[];
   social_post_url?: string | null;
-  [key: string]: any;
 }
 
 interface Props {

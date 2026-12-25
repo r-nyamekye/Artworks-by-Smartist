@@ -4,6 +4,7 @@ import { siteConfig } from "@/config";
 import Container from "@/ui/Container";
 import { supabase } from "@/lib/supabase";
 import { sanitize } from "@/lib/sanitize";
+import { AchievementRow } from "@/lib/types";
 
 export const metadata: Metadata = {
   title: "About",
@@ -116,7 +117,7 @@ export default async function About() {
           className="bg-gray-50 rounded-lg p-10 text-center"
         >
           <h2 className="text-xl md:text-2xl font-semibold mb-4">
-            Smartist's Mission
+            Smartist&apos;s Mission
           </h2>
           <p className="max-w-3xl mx-auto text-gray-700 mb-10">
             As an artist, Smartist is dedicated to expressing emotions and
@@ -247,12 +248,12 @@ export default async function About() {
               <p className="text-gray-700 mb-6">
                 Over the years, Smartist has grown from a passionate hobbyist to
                 a celebrated artist, earning recognition both locally and
-                internationally. Here are some of Smartist's proudest
+                internationally. Here are some of Smartist&apos;s proudest
                 achievements:
               </p>
               <ul className="space-y-4">
                 {achievementsData && achievementsData.length > 0 ? (
-                  achievementsData.map((ach: any) => (
+                  (achievementsData as AchievementRow[]).map((ach) => (
                     <li key={ach.id} className="flex items-start gap-2">
                       <span className="mt-1">
                         {/* Generic Award Icon */}

@@ -4,9 +4,10 @@ import { supabase } from "@/lib/supabase";
 import toast from "react-hot-toast";
 import { Trash2, CheckCircle, Mail } from "lucide-react";
 import Loading from "@/ui/Loading";
+import { ContactMessageRow } from "@/lib/types";
 
 export default function MessagesManager() {
-  const [messages, setMessages] = useState<any[]>([]);
+  const [messages, setMessages] = useState<ContactMessageRow[]>([]);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
@@ -73,7 +74,7 @@ export default function MessagesManager() {
                     <div className="font-medium text-gray-900">{item.name}</div>
                     <div className="text-sm text-gray-500">{item.email}</div>
                     <div className="text-xs text-gray-400 mt-1">
-                      {new Date(item.created_at).toLocaleString()}
+                      {item.created_at ? new Date(item.created_at).toLocaleString() : "—"}
                     </div>
                   </td>
                   <td className="p-4 align-top w-1/2">
@@ -124,7 +125,7 @@ export default function MessagesManager() {
                 <div>
                   <h3 className="font-semibold text-gray-900">{item.name}</h3>
                   <div className="text-sm text-gray-500">{item.email}</div>
-                  <div className="text-xs text-gray-400 mt-1">{new Date(item.created_at).toLocaleString()}</div>
+                  <div className="text-xs text-gray-400 mt-1">{item.created_at ? new Date(item.created_at).toLocaleString() : "—"}</div>
                 </div>
                 <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-[10px] font-medium capitalize ${
                   item.status === 'unread' ? 'bg-blue-100 text-blue-800' : 'bg-gray-100 text-gray-800'

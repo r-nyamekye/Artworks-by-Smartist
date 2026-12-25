@@ -8,11 +8,12 @@ import Loading from "@/ui/Loading";
 import { pdf } from '@react-pdf/renderer';
 import { InvoicePDF } from '@/ui/InvoicePDF';
 import Link from "next/link";
+import { CommissionRow, getErrorMessage } from "@/lib/types";
 
 export default function InvoiceGeneratorPage({ params }: { params: Promise<{ id: string }> }) {
   const resolvedParams = use(params);
   const router = useRouter();
-  const [commission, setCommission] = useState<any>(null);
+  const [commission, setCommission] = useState<CommissionRow | null>(null);
   const [loading, setLoading] = useState(true);
   const [isGenerating, setIsGenerating] = useState(false);
 
@@ -71,6 +72,7 @@ export default function InvoiceGeneratorPage({ params }: { params: Promise<{ id:
   };
 
   const handleExportPDF = async () => {
+    if (!commission) return;
     setIsGenerating(true);
     try {
       const blob = await generatePDFBlob();
@@ -86,13 +88,14 @@ export default function InvoiceGeneratorPage({ params }: { params: Promise<{ id:
       URL.revokeObjectURL(url);
       
       toast.success("Invoice PDF downloaded successfully!");
-    } catch (err: any) {
-      toast.error(err.message);
+    } catch (err: unknown) {
+      toast.error(getErrorMessage(err));
     }
     setIsGenerating(false);
   };
 
   const uploadPDFAndGetLink = async () => {
+    if (!commission) return null;
     const blob = await generatePDFBlob();
     if (!blob) return null;
 
@@ -112,10 +115,12 @@ export default function InvoiceGeneratorPage({ params }: { params: Promise<{ id:
   };
 
   const generateInvoiceMessage = (pdfLink: string) => {
+    if (!commission) return "";
     return `Hi ${commission.name},\n\nThank you for your commission request for a ${commission.size} ${commission.subject} artwork.\n\nBased on your description, the total price is ${invoicePrice}.\n\nYour official invoice and terms are attached below:\n${pdfLink}\n\n${invoiceNotes}\n\nBest regards,\nSmart Masterpiece`;
   };
 
   const handleShareEmail = async () => {
+    if (!commission) return;
     setIsGenerating(true);
     const pdfLink = await uploadPDFAndGetLink();
     setIsGenerating(false);
@@ -127,7 +132,7 @@ export default function InvoiceGeneratorPage({ params }: { params: Promise<{ id:
   };
 
   const handleShareWhatsApp = async () => {
-    if (!commission.phone) {
+    if (!commission || !commission.phone) {
       toast.error("No phone number provided for this commission.");
       return;
     }

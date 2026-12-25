@@ -7,6 +7,7 @@ import { Calendar } from "lucide-react";
 import { supabasePublic } from "@/lib/supabase";
 import { SocialEmbed } from "@/ui/SocialEmbed";
 import { formatBlogDate } from "@/lib/formatDate";
+import { BlogRow } from "@/lib/types";
 import {
   saveBlogScrollPosition,
   peekBlogScrollRestore,
@@ -96,11 +97,11 @@ export default function BlogListClient({
         if (!isMounted) return;
         if (error) throw error;
 
-        const transformed: BlogListItem[] = (data || []).map((item: any) => ({
-          id: item.id || item._id,
+        const transformed: BlogListItem[] = ((data as BlogRow[]) || []).map((item) => ({
+          id: item.id || item._id || "",
           image: item.image || "",
           description: item.description || "",
-          title: item.title,
+          title: item.title || undefined,
           social_post_url: item.social_post_url || "",
           date: formatBlogDate(item.created_at),
         }));

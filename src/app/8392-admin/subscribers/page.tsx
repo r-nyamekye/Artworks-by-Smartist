@@ -4,9 +4,10 @@ import { supabase } from "@/lib/supabase";
 import toast from "react-hot-toast";
 import { Trash2 } from "lucide-react";
 import Loading from "@/ui/Loading";
+import { SubscriberRow } from "@/lib/types";
 
 export default function SubscribersManager() {
-  const [subscribers, setSubscribers] = useState<any[]>([]);
+  const [subscribers, setSubscribers] = useState<SubscriberRow[]>([]);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
@@ -60,11 +61,13 @@ export default function SubscribersManager() {
                 <tr key={item.id} className="border-b border-gray-100 hover:bg-gray-50">
                   <td className="p-4 font-medium text-gray-900">{item.email}</td>
                   <td className="p-4 text-gray-600">
-                    {new Date(item.created_at).toLocaleDateString(undefined, {
-                      year: 'numeric',
-                      month: 'long',
-                      day: 'numeric'
-                    })}
+                    {item.created_at
+                      ? new Date(item.created_at).toLocaleDateString(undefined, {
+                          year: 'numeric',
+                          month: 'long',
+                          day: 'numeric'
+                        })
+                      : "—"}
                   </td>
                   <td className="p-4 flex items-center justify-end gap-2">
                     <button onClick={() => handleDelete(item.id)} className="p-2 text-red-600 hover:bg-red-50 rounded-lg">
@@ -89,11 +92,13 @@ export default function SubscribersManager() {
               <div className="min-w-0">
                 <h3 className="font-semibold text-gray-900 truncate">{item.email}</h3>
                 <div className="text-xs text-gray-500 mt-1">
-                  {new Date(item.created_at).toLocaleDateString(undefined, {
-                    year: 'numeric',
-                    month: 'short',
-                    day: 'numeric'
-                  })}
+                  {item.created_at
+                    ? new Date(item.created_at).toLocaleDateString(undefined, {
+                        year: 'numeric',
+                        month: 'short',
+                        day: 'numeric'
+                      })
+                    : "—"}
                 </div>
               </div>
               <button onClick={() => handleDelete(item.id)} className="p-2 text-red-600 bg-red-50 hover:bg-red-100 rounded-lg shrink-0">

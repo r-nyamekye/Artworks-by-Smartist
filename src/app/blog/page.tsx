@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { siteConfig } from "@/config";
 import { supabasePublic } from "@/lib/supabase";
 import { formatBlogDate } from "@/lib/formatDate";
+import { BlogRow } from "@/lib/types";
 import BlogListClient, { BlogListItem } from "./BlogListClient";
 
 export const metadata: Metadata = {
@@ -36,11 +37,11 @@ export default async function BlogPage() {
       if (result.error) {
         shouldFetchClient = true;
       } else if (result.data && result.data.length > 0) {
-        initialBlogs = result.data.map((item: any) => ({
-          id: item.id || item._id,
+        initialBlogs = (result.data as BlogRow[]).map((item) => ({
+          id: item.id || item._id || "",
           image: item.image || "",
           description: item.description || "",
-          title: item.title,
+          title: item.title || undefined,
           social_post_url: item.social_post_url || "",
           date: formatBlogDate(item.created_at),
         }));

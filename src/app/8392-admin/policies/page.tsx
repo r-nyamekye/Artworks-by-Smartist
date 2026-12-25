@@ -4,13 +4,14 @@ import { supabase } from "@/lib/supabase";
 import toast from "react-hot-toast";
 import { Edit2, X } from "lucide-react";
 import Loading from "@/ui/Loading";
+import { PolicyRow, getErrorMessage } from "@/lib/types";
 
 export default function PoliciesManager() {
-  const [policies, setPolicies] = useState<any[]>([]);
+  const [policies, setPolicies] = useState<PolicyRow[]>([]);
   const [loading, setLoading] = useState(true);
   
   // Editor State
-  const [editingPolicy, setEditingPolicy] = useState<any | null>(null);
+  const [editingPolicy, setEditingPolicy] = useState<PolicyRow | null>(null);
   const [formData, setFormData] = useState({
     title: "",
     content: "",
@@ -32,7 +33,7 @@ export default function PoliciesManager() {
     setLoading(false);
   }
 
-  const handleEdit = (policy: any) => {
+  const handleEdit = (policy: PolicyRow) => {
     setEditingPolicy(policy);
     setFormData({
       title: policy.title,
@@ -62,8 +63,8 @@ export default function PoliciesManager() {
       toast.success("Policy updated successfully");
       cancelEdit();
       fetchPolicies();
-    } catch (err: any) {
-      toast.error(err.message || "An error occurred");
+    } catch (err: unknown) {
+      toast.error(getErrorMessage(err));
     } finally {
       setSubmitting(false);
     }

@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { siteConfig } from "@/config";
 import { supabasePublic } from "@/lib/supabase";
 import { formatBlogDate } from "@/lib/formatDate";
+import { BlogRow } from "@/lib/types";
 import BlogDetailClient, { BlogPost } from "./BlogDetailClient";
 
 export const revalidate = 60;
@@ -16,8 +17,8 @@ function truncateDescription(text: string | null | undefined, max = 155): string
   return cleaned.length > max ? `${cleaned.slice(0, max - 1).trimEnd()}…` : cleaned;
 }
 
-async function fetchBlogById(id: string): Promise<{ item: any | null; errored: boolean }> {
-  let foundItem: any = null;
+async function fetchBlogById(id: string): Promise<{ item: BlogRow | null; errored: boolean }> {
+  let foundItem: BlogRow | null = null;
   let queryErrored = false;
 
   if (supabasePublic) {
@@ -28,7 +29,7 @@ async function fetchBlogById(id: string): Promise<{ item: any | null; errored: b
         .eq("id", id)
         .maybeSingle();
       if (error) queryErrored = true;
-      if (!error && data) foundItem = data;
+      if (!error && data) foundItem = data as BlogRow;
     }
 
     if (!foundItem) {
@@ -38,7 +39,7 @@ async function fetchBlogById(id: string): Promise<{ item: any | null; errored: b
         .eq("_id", id)
         .maybeSingle();
       if (error) queryErrored = true;
-      if (!error && data) foundItem = data;
+      if (!error && data) foundItem = data as BlogRow;
     }
   }
 
@@ -98,7 +99,7 @@ interface PageProps {
   searchParams: Promise<{ from?: string | string[] }>;
 }
 
-function mapBlogPost(item: any, fallbackId: string): BlogPost {
+function mapBlogPost(item: BlogRow, fallbackId: string): BlogPost {
   return {
     id: String(item.id || item._id || fallbackId),
     title: item.title || item.description || "Featured Artwork & Story",
@@ -142,16 +143,22 @@ export default async function BlogPostPage({ params, searchParams }: PageProps) 
 
         const { data: relData } = await relQuery;
         if (relData && relData.length > 0) {
-          initialRelated = relData
-            .filter((item: any) => String(item.id || item._id) !== excludeId)
-            .map((item: any) => mapBlogPost(item, String(item.id || item._id)));
+          initialRelated = (relData as BlogRow[])
+            .filter((item) => String(item.id || item._id) !== excludeId)
+            .map((item) => mapBlogPost(item, String(item.id || item._id)));
         }
       }
     } else if (!queryErrored) {
       notFound();
     }
-  } catch (err: any) {
-    if (err?.digest?.startsWith("NEXT_HTTP_ERROR_FALLBACK")) {
+  } catch (err: unknown) {
+    if (
+      typeof err === "object" &&
+      err !== null &&
+      "digest" in err &&
+      typeof (err as { digest?: unknown }).digest === "string" &&
+      (err as { digest: string }).digest.startsWith("NEXT_HTTP_ERROR_FALLBACK")
+    ) {
       throw err;
     }
     serverResolved = false;

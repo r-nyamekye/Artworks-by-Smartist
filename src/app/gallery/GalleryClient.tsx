@@ -69,8 +69,9 @@ export default function GalleryClient({
       .map((p) => p.category)
       .filter(
         (cat): cat is string =>
-          Boolean(cat) &&
-          !(DEFAULT_CATEGORIES as readonly string[]).includes(cat as any)
+          typeof cat === "string" &&
+          cat.length > 0 &&
+          !(DEFAULT_CATEGORIES as readonly string[]).includes(cat)
       );
     const uniqueExtras = Array.from(new Set(extraCats));
     return ["All", ...DEFAULT_CATEGORIES, ...uniqueExtras];
@@ -325,7 +326,7 @@ export default function GalleryClient({
           ) : (
             <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-5 lg:gap-8 items-start">
               {currentProducts.map((item) => (
-                <ProductCard item={item as any} key={item?._id || item?.id} />
+                <ProductCard item={{ ...item, images: item.images || [] }} key={item?._id || item?.id} />
               ))}
             </div>
           )}

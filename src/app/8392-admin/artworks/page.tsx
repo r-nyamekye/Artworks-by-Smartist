@@ -19,6 +19,7 @@ import Loading from "@/ui/Loading";
 import { useConfirm } from "@/context/ConfirmContext";
 import { DEFAULT_CATEGORIES } from "@/constants/categories";
 import { compressAndPrepareImage } from "@/lib/imageUpload";
+import { ArtworkRow, getErrorMessage } from "@/lib/types";
 
 type AdminSortOption = "newest" | "oldest" | "name_asc" | "name_desc" | "category";
 
@@ -32,7 +33,7 @@ const ADMIN_SORT_LABELS: Record<AdminSortOption, string> = {
 
 export default function ArtworksManager() {
   const { confirm } = useConfirm();
-  const [artworks, setArtworks] = useState<any[]>([]);
+  const [artworks, setArtworks] = useState<ArtworkRow[]>([]);
   const [loading, setLoading] = useState(true);
   const [view, setView] = useState<"list" | "form">("list");
 
@@ -168,10 +169,10 @@ export default function ArtworksManager() {
     }
   };
 
-  const handleEdit = (artwork: any) => {
+  const handleEdit = (artwork: ArtworkRow) => {
     setEditingId(artwork.id);
     const cat = artwork.category || "";
-    const isKnown = DEFAULT_CATEGORIES.includes(cat as any);
+    const isKnown = (DEFAULT_CATEGORIES as readonly string[]).includes(cat);
     setIsCustomCategory(!isKnown && cat !== "");
     setFormData({
       name: artwork.name || "",
@@ -265,8 +266,8 @@ export default function ArtworksManager() {
 
       resetForm();
       fetchArtworks();
-    } catch (err: any) {
-      toast.error(err.message || "An error occurred");
+    } catch (err: unknown) {
+      toast.error(getErrorMessage(err));
     } finally {
       setSubmitting(false);
     }

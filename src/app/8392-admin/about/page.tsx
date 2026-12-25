@@ -4,6 +4,7 @@ import { supabase } from "@/lib/supabase";
 import toast from "react-hot-toast";
 import { Plus, Edit2, Trash2, X } from "lucide-react";
 import Loading from "@/ui/Loading";
+import { AchievementRow, getErrorMessage } from "@/lib/types";
 
 export default function AboutPageManager() {
   const [loading, setLoading] = useState(true);
@@ -17,7 +18,7 @@ export default function AboutPageManager() {
   });
 
   // Achievements State
-  const [achievements, setAchievements] = useState<any[]>([]);
+  const [achievements, setAchievements] = useState<AchievementRow[]>([]);
   const [achievementView, setAchievementView] = useState<"list" | "form">("list");
   const [editingAchievementId, setEditingAchievementId] = useState<string | null>(null);
   const [achievementFormData, setAchievementFormData] = useState({
@@ -78,8 +79,8 @@ export default function AboutPageManager() {
 
       toast.success("About page updated successfully");
       fetchData();
-    } catch (err: any) {
-      toast.error(err.message || "An error occurred");
+    } catch (err: unknown) {
+      toast.error(getErrorMessage(err));
     } finally {
       setSubmitting(false);
     }
@@ -92,11 +93,11 @@ export default function AboutPageManager() {
     setAchievementView("list");
   };
 
-  const handleEditAchievement = (item: any) => {
+  const handleEditAchievement = (item: AchievementRow) => {
     setEditingAchievementId(item.id);
     setAchievementFormData({
       title: item.title,
-      description: item.description,
+      description: item.description || "",
     });
     setAchievementView("form");
   };
@@ -128,8 +129,8 @@ export default function AboutPageManager() {
       }
       resetAchievementForm();
       fetchData();
-    } catch (err: any) {
-      toast.error(err.message || "An error occurred");
+    } catch (err: unknown) {
+      toast.error(getErrorMessage(err));
     } finally {
       setSubmitting(false);
     }

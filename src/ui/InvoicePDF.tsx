@@ -1,5 +1,6 @@
 import React from 'react';
-import { Document, Page, Text, View, StyleSheet, Font } from '@react-pdf/renderer';
+import { Document, Page, Text, View, StyleSheet } from '@react-pdf/renderer';
+import { CommissionRow } from '@/lib/types';
 
 // Define styles for the PDF
 const styles = StyleSheet.create({
@@ -90,7 +91,7 @@ export const InvoicePDF = ({
   referenceId,
   date 
 }: { 
-  commission: any; 
+  commission: CommissionRow; 
   price: string; 
   notes: string;
   deliveryDetails: string;

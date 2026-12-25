@@ -9,6 +9,7 @@ import {
   type CarouselApi,
 } from "@/components/ui/carousel";
 import { LeaveTestimonial } from "@/ui/LeaveTestimonial";
+import { TestimonialRow } from "@/lib/types";
 import { SocialEmbed } from "@/ui/SocialEmbed";
 import { supabase } from "@/lib/supabase";
 import {
@@ -98,8 +99,8 @@ export const CommunityTestimonials: React.FC<CommunityTestimonialsProps> = ({
           .limit(12);
 
         if (!error && data && data.length > 0 && isMounted) {
-          const formatted = data.map((item: any) => ({
-            id: item.id || item._id,
+          const formatted = (data as TestimonialRow[]).map((item) => ({
+            id: item.id || item._id || "",
             name: item.name || item.author_name || "Collector",
             role: item.role || item.author_email || "Art Collector",
             text: item.text || item.content || "",
@@ -109,9 +110,9 @@ export const CommunityTestimonials: React.FC<CommunityTestimonialsProps> = ({
           }));
 
           setTestimonials((prev) => {
-            const dbIds = new Set(formatted.map((d: any) => d.id || d._id));
+            const dbIds = new Set(formatted.map((d) => d.id));
             const stillPending = prev.filter(
-              (p) => p.status === "pending" && !dbIds.has(p.id || p._id)
+              (p) => p.status === "pending" && !dbIds.has(p.id || p._id || "")
             );
             return [...stillPending, ...formatted];
           });

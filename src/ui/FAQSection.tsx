@@ -73,7 +73,7 @@ const FAQSection: React.FC = () => {
         ))}
       </div>
       <div className="text-center text-sm text-gray-500 mt-4">
-        Can't find the answer you're looking for? Check our comprehensive FAQ
+        Can&apos;t find the answer you&apos;re looking for? Check our comprehensive FAQ
         section.
       </div>
       <div className="text-center mt-2">

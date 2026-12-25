@@ -6,6 +6,7 @@ import { supabasePublic } from "@/lib/supabase";
 import { HomeArticles } from "@/ui/HomeArticles";
 import { CommunityTestimonials } from "@/ui/CommunityTestimonials";
 import { formatBlogDate } from "@/lib/formatDate";
+import { BlogRow, TestimonialRow } from "@/lib/types";
 
 export const revalidate = 60;
 
@@ -25,31 +26,29 @@ const artworks = [
 ];
 
 export default async function Home() {
-  let rawArticles: any[] = [];
+  let rawArticles: BlogRow[] = [];
   let articlesFetchStatus: "ok" | "timeout" = "timeout";
-  let rawTestimonials: any[] = [];
+  let rawTestimonials: TestimonialRow[] = [];
 
   try {
     const fetchArticles = async () => {
-      if (!supabasePublic) return { status: "timeout" as const, data: [] as any[] };
       const { data, error } = await supabasePublic
         .from("blogs")
         .select("*")
         .order("created_at", { ascending: false })
         .order("id", { ascending: false })
         .limit(3);
-      if (error) return { status: "timeout" as const, data: [] as any[] };
-      return { status: "ok" as const, data: data || [] };
+      if (error) return { status: "timeout" as const, data: [] as BlogRow[] };
+      return { status: "ok" as const, data: (data as BlogRow[]) || [] };
     };
 
-    const fetchTestimonials = async () => {
-      if (!supabasePublic) return [];
+    const fetchTestimonials = async (): Promise<TestimonialRow[]> => {
       const { data } = await supabasePublic
         .from("testimonials")
         .select("*")
         .order("created_at", { ascending: false })
         .limit(6);
-      return data || [];
+      return (data as TestimonialRow[]) || [];
     };
 
     const withTimeout = <T,>(promise: Promise<T>, ms: number, fallback: T): Promise<T> =>
@@ -67,8 +66,8 @@ export default async function Home() {
       });
 
     const [articlesRes, testimonialsRes] = await Promise.all([
-      withTimeout(fetchArticles(), 4000, { status: "timeout" as const, data: [] as any[] }),
-      withTimeout(fetchTestimonials(), 4000, [] as any[]),
+      withTimeout(fetchArticles(), 4000, { status: "timeout" as const, data: [] as BlogRow[] }),
+      withTimeout(fetchTestimonials(), 4000, [] as TestimonialRow[]),
     ]);
 
     articlesFetchStatus = articlesRes.status;
@@ -78,13 +77,13 @@ export default async function Home() {
     // Gracefully proceed with fallback content
   }
 
-  const dbArticles = (rawArticles || []).map((item: any) => ({
-    id: item.id || item._id,
-    src: item.image,
-    image: item.image,
+  const dbArticles = (rawArticles || []).map((item) => ({
+    id: item.id || item._id || undefined,
+    src: item.image || undefined,
+    image: item.image || undefined,
     date: formatBlogDate(item.created_at),
     title: item.title || item.description || "Featured Artwork & Story",
-    description: item.description,
+    description: item.description || undefined,
     social_post_url: item.social_post_url || "",
   }));
 
@@ -135,8 +134,8 @@ export default async function Home() {
     },
   ];
 
-  const dbTestimonials = (rawTestimonials || []).map((item: any) => ({
-    id: item.id || item._id,
+  const dbTestimonials = (rawTestimonials || []).map((item) => ({
+    id: item.id || item._id || "",
     name: item.name || item.author_name || "Collector",
     role: item.role || item.author_email || "Art Collector",
     text: item.text || item.content || "",

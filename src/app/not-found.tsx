@@ -24,7 +24,7 @@ export default function NotFound() {
 
       {/* Description */}
       <p className="text-base sm:text-lg text-gray-600 max-w-lg mx-auto mb-10 leading-relaxed font-normal">
-        The artwork or page you are looking for doesn't exist, may have been relocated, or is temporarily unavailable.
+        The artwork or page you are looking for doesn&apos;t exist, may have been relocated, or is temporarily unavailable.
       </p>
 
       {/* Action Buttons */}

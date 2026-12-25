@@ -7,6 +7,7 @@ import { ArrowRight, Calendar } from "lucide-react";
 import { SocialEmbed } from "@/ui/SocialEmbed";
 import { supabasePublic } from "@/lib/supabase";
 import { formatBlogDate } from "@/lib/formatDate";
+import { BlogRow } from "@/lib/types";
 import {
   saveBlogScrollPosition,
   peekBlogScrollRestore,
@@ -101,12 +102,12 @@ export const HomeArticles: React.FC<HomeArticlesProps> = ({
         } else if (data && data.length > 0) {
           setHasError(false);
           setArticleList(
-            data.map((item: any) => ({
-              id: item.id || item._id,
-              image: item.image,
-              src: item.image,
+            (data as BlogRow[]).map((item) => ({
+              id: item.id || item._id || undefined,
+              image: item.image || undefined,
+              src: item.image || undefined,
               title: item.title || item.description || "Featured Artwork & Story",
-              description: item.description,
+              description: item.description || undefined,
               date: formatBlogDate(item.created_at),
               social_post_url: item.social_post_url || "",
             }))

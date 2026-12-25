@@ -8,6 +8,7 @@ import { supabasePublic } from "@/lib/supabase";
 import { SocialEmbed } from "@/ui/SocialEmbed";
 import { formatBlogDate } from "@/lib/formatDate";
 import { requestBlogScrollRestore } from "@/lib/blogScroll";
+import { BlogRow } from "@/lib/types";
 
 const UUID_REGEX =
   /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -52,7 +53,7 @@ export default function BlogDetailClient({
 
     async function loadPost() {
       setLoading(true);
-      let foundItem: any = null;
+      let foundItem: BlogRow | null = null;
 
       // 1. First attempt: Query Supabase by primary key `id` (only when valid UUID)
       if (UUID_REGEX.test(id)) {
@@ -128,9 +129,9 @@ export default function BlogDetailClient({
             const { data: relData } = await relQuery;
 
             if (relData && relData.length > 0) {
-              related = relData
-                .filter((item: any) => String(item.id || item._id) !== excludeId)
-                .map((item: any) => ({
+              related = (relData as BlogRow[])
+                .filter((item) => String(item.id || item._id) !== excludeId)
+                .map((item) => ({
                   id: String(item.id || item._id),
                   title: item.title || item.description || "Artwork Post",
                   description: item.description || "",

@@ -5,9 +5,10 @@ import { supabase } from "@/lib/supabase";
 import toast from "react-hot-toast";
 import { Plus, Edit2, Trash2, X } from "lucide-react";
 import Loading from "@/ui/Loading";
+import { TutorialRow, getErrorMessage } from "@/lib/types";
 
 export default function TutorialsManager() {
-  const [tutorials, setTutorials] = useState<any[]>([]);
+  const [tutorials, setTutorials] = useState<TutorialRow[]>([]);
   const [loading, setLoading] = useState(true);
   const [view, setView] = useState<"list" | "form">("list");
   
@@ -47,7 +48,7 @@ export default function TutorialsManager() {
     }
   };
 
-  const handleEdit = (tutorial: any) => {
+  const handleEdit = (tutorial: TutorialRow) => {
     setEditingId(tutorial.id);
     setFormData({
       title: tutorial.title || "",
@@ -88,8 +89,8 @@ export default function TutorialsManager() {
 
       resetForm();
       fetchTutorials();
-    } catch (err: any) {
-      toast.error(err.message || "An error occurred");
+    } catch (err: unknown) {
+      toast.error(getErrorMessage(err));
     } finally {
       setSubmitting(false);
     }

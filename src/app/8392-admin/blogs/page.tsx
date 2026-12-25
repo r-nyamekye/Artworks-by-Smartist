@@ -6,9 +6,10 @@ import toast from "react-hot-toast";
 import { Plus, Edit2, Trash2, X, Upload } from "lucide-react";
 import Loading from "@/ui/Loading";
 import { compressAndPrepareImage } from "@/lib/imageUpload";
+import { BlogRow, getErrorMessage } from "@/lib/types";
 
 export default function BlogsManager() {
-  const [blogs, setBlogs] = useState<any[]>([]);
+  const [blogs, setBlogs] = useState<BlogRow[]>([]);
   const [loading, setLoading] = useState(true);
   const [view, setView] = useState<"list" | "form">("list");
   
@@ -50,7 +51,7 @@ export default function BlogsManager() {
     }
   };
 
-  const handleEdit = (blog: any) => {
+  const handleEdit = (blog: BlogRow) => {
     setEditingId(blog.id);
     setFormData({
       title: blog.title || "",
@@ -113,8 +114,8 @@ export default function BlogsManager() {
 
       resetForm();
       fetchBlogs();
-    } catch (err: any) {
-      toast.error(err.message || "An error occurred");
+    } catch (err: unknown) {
+      toast.error(getErrorMessage(err));
     } finally {
       setSubmitting(false);
     }

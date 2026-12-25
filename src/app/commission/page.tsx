@@ -3,6 +3,7 @@ import { useState } from "react";
 import { supabase } from "@/lib/supabase";
 import toast from "react-hot-toast";
 import Container from "@/ui/Container";
+import { getErrorMessage } from "@/lib/types";
 
 export default function CommissionPage() {
   const [loading, setLoading] = useState(false);
@@ -66,8 +67,8 @@ export default function CommissionPage() {
       toast.success("Commission request submitted successfully!");
       setFormData({ name: "", email: "", phone: "", size: "A4", subject: "Portrait", delivery_method: "Standard Shipping", description: "" });
       setFile(null);
-    } catch (err: any) {
-      toast.error(err.message || "An error occurred");
+    } catch (err: unknown) {
+      toast.error(getErrorMessage(err));
     } finally {
       setLoading(false);
     }
@@ -78,7 +79,7 @@ export default function CommissionPage() {
       <div className="text-center mb-12">
         <h1 className="text-3xl md:text-5xl font-bold mb-6 text-gray-900">Request a Commission</h1>
         <p className="text-lg text-gray-600 max-w-2xl mx-auto">
-          Let's create something beautiful together. Fill out the form below with your ideas, and I will get back to you with a quote and timeline.
+          Let&apos;s create something beautiful together. Fill out the form below with your ideas, and I will get back to you with a quote and timeline.
         </p>
       </div>
 

@@ -5,9 +5,21 @@ import { supabase } from "@/lib/supabase";
 import toast from "react-hot-toast";
 import { X, Send, Sparkles, MessageSquare } from "lucide-react";
 import { TurnstileWidget, verifyTurnstileToken } from "@/ui/TurnstileWidget";
+import { getErrorMessage } from "@/lib/types";
+
+export interface SubmittedTestimonial {
+  id: string;
+  name: string;
+  role: string | null;
+  text: string;
+  status: "pending";
+  approved: false;
+  social_post_url: string | null;
+  created_at: string;
+}
 
 interface LeaveTestimonialProps {
-  onTestimonialSubmitted?: (testimonial: any) => void;
+  onTestimonialSubmitted?: (testimonial: SubmittedTestimonial) => void;
 }
 
 export const LeaveTestimonial: React.FC<LeaveTestimonialProps> = ({
@@ -62,8 +74,8 @@ export const LeaveTestimonial: React.FC<LeaveTestimonialProps> = ({
       text: formData.text.trim(),
       content: formData.text.trim(),
       social_post_url: formData.social_post_url.trim() || null,
-      status: "pending",
-      approved: false,
+      status: "pending" as const,
+      approved: false as const,
       created_at: new Date().toISOString(),
     };
 
@@ -105,11 +117,11 @@ export const LeaveTestimonial: React.FC<LeaveTestimonialProps> = ({
       setFormData({ name: "", role: "", text: "", social_post_url: "", website: "" });
       setTurnstileToken("");
       setTurnstileReset((prev) => prev + 1);
-    } catch (err: any) {
+    } catch (err: unknown) {
       console.error("Testimonial submission failed:", err);
       // Failure toast
       toast.error(
-        err?.message || "Failed to submit testimonial. Please try again."
+        getErrorMessage(err, "Failed to submit testimonial. Please try again.")
       );
     } finally {
       setLoading(false);

@@ -14,7 +14,7 @@ const Contact = () => {
           Get in Touch
         </h1>
         <p className="text-lg md:text-xl text-gray-600 max-w-2xl mx-auto">
-          Have questions about our artwork, tutorials, or products? We'd love to hear from you.
+          Have questions about our artwork, tutorials, or products? We&apos;d love to hear from you.
         </p>
       </div>
 

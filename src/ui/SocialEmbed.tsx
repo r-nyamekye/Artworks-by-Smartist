@@ -124,7 +124,7 @@ function InstagramEmbed({ url }: { url: string }) {
   useEffect(() => {
     loadScript("//www.instagram.com/embed.js", "instagram-embed-script");
     if (typeof window !== "undefined") {
-      // @ts-ignore
+      // @ts-expect-error Instagram embed script attaches global instgrm
       window.instgrm?.Embeds?.process();
     }
   }, []);
@@ -149,7 +149,7 @@ function TwitterEmbed({ url }: { url: string }) {
   useEffect(() => {
     loadScript("https://platform.twitter.com/widgets.js", "twitter-widgets-script");
     if (typeof window !== "undefined") {
-      // @ts-ignore
+      // @ts-expect-error Twitter widgets script attaches global twttr
       window.twttr?.widgets?.load();
     }
   }, []);
@@ -172,7 +172,7 @@ function FacebookEmbed({ url }: { url: string }) {
       "facebook-sdk-script"
     );
     if (typeof window !== "undefined") {
-      // @ts-ignore
+      // @ts-expect-error Facebook SDK attaches global FB
       window.FB?.XFBML?.parse();
     }
   }, []);

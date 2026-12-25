@@ -4,6 +4,7 @@ import { useState, useEffect, useMemo } from "react";
 import { supabase } from "@/lib/supabase";
 import toast from "react-hot-toast";
 import Loading from "@/ui/Loading";
+import { TestimonialRow } from "@/lib/types";
 import {
   Trash2,
   CheckCircle,
@@ -53,13 +54,13 @@ export default function AdminTestimonials() {
       toast.error("Failed to load testimonials");
       console.error(error);
     } else {
-      const normalized = (data || []).map((item: any) => ({
-        id: item.id || item._id,
+      const normalized = ((data as TestimonialRow[]) || []).map((item) => ({
+        id: item.id || item._id || "",
         name: item.name || item.author_name || "Anonymous",
         role: item.role || item.author_email || null,
         text: item.text || item.content || "",
         status: item.status || (item.approved ? "approved" : "pending"),
-        created_at: item.created_at,
+        created_at: item.created_at || "",
         social_post_url: item.social_post_url || null,
       }));
       setTestimonials(normalized);
