@@ -11,7 +11,6 @@ const defaultOptions: sanitizeHtml.IOptions = {
   ],
   allowedAttributes: {
     a: ["href", "name", "target", "rel"],
-    "*": ["class", "className", "style"]
   },
   allowedSchemes: ["http", "https", "mailto", "tel"],
   transformTags: {
