@@ -1,5 +1,6 @@
+import { notFound } from "next/navigation";
 import { supabasePublic } from "@/lib/supabase";
-import { FALLBACK_BLOGS, formatBlogDate } from "@/constants/fallbackBlogs";
+import { formatBlogDate } from "@/lib/formatDate";
 import BlogDetailClient, { BlogPost } from "./BlogDetailClient";
 
 export const revalidate = 0;
@@ -60,13 +61,6 @@ export default async function BlogPostPage({ params, searchParams }: PageProps) 
       }
     }
 
-    if (!foundItem) {
-      const fallback = FALLBACK_BLOGS.find((b) => b.id === id || b._id === id);
-      if (fallback) {
-        foundItem = fallback;
-      }
-    }
-
     if (foundItem) {
       initialBlog = mapBlogPost(foundItem, id);
       serverResolved = true;
@@ -91,18 +85,13 @@ export default async function BlogPostPage({ params, searchParams }: PageProps) 
             .map((item: any) => mapBlogPost(item, String(item.id || item._id)));
         }
       }
-
-      if (initialRelated.length === 0) {
-        initialRelated = FALLBACK_BLOGS.filter(
-          (b) => b.id !== id && b._id !== id
-        )
-          .slice(0, 3)
-          .map((b) => mapBlogPost(b, b.id));
-      }
     } else if (!queryErrored) {
-      serverResolved = true;
+      notFound();
     }
-  } catch {
+  } catch (err: any) {
+    if (err?.digest?.startsWith("NEXT_HTTP_ERROR_FALLBACK")) {
+      throw err;
+    }
     serverResolved = false;
   }
 

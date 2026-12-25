@@ -5,7 +5,7 @@ import Link from "next/link";
 import { Calendar, ArrowLeft, ArrowRight, BookOpen } from "lucide-react";
 import { supabasePublic } from "@/lib/supabase";
 import { SocialEmbed } from "@/ui/SocialEmbed";
-import { FALLBACK_BLOGS, formatBlogDate } from "@/constants/fallbackBlogs";
+import { formatBlogDate } from "@/lib/formatDate";
 import { requestBlogScrollRestore } from "@/lib/blogScroll";
 
 const UUID_REGEX =
@@ -91,16 +91,6 @@ export default function BlogDetailClient({
         }
       }
 
-      // 3. Third attempt: Match with fallback articles
-      if (!foundItem) {
-        const fallback = FALLBACK_BLOGS.find(
-          (b) => b.id === id || b._id === id
-        );
-        if (fallback) {
-          foundItem = fallback;
-        }
-      }
-
       if (!isMounted) return;
 
       if (foundItem) {
@@ -148,19 +138,6 @@ export default function BlogDetailClient({
                   date: formatBlogDate(item.created_at || item.date),
                 }));
             }
-          }
-
-          if (related.length === 0) {
-            related = FALLBACK_BLOGS.filter(
-              (b) => b.id !== id && b._id !== id
-            ).map((b) => ({
-              id: b.id,
-              title: b.title,
-              description: b.description,
-              image: b.image || b.src || "",
-              social_post_url: b.social_post_url || "",
-              date: b.date,
-            }));
           }
 
           if (isMounted) {

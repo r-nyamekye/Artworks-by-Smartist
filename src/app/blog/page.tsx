@@ -1,5 +1,5 @@
 import { supabasePublic } from "@/lib/supabase";
-import { FALLBACK_BLOGS, formatBlogDate } from "@/constants/fallbackBlogs";
+import { formatBlogDate } from "@/lib/formatDate";
 import BlogListClient, { BlogListItem } from "./BlogListClient";
 
 export const revalidate = 0;
@@ -10,7 +10,7 @@ export default async function BlogPage() {
 
   try {
     if (!supabasePublic) {
-      initialBlogs = FALLBACK_BLOGS as BlogListItem[];
+      shouldFetchClient = true;
     } else {
       const fetchBlogs = supabasePublic
         .from("blogs")
@@ -36,8 +36,6 @@ export default async function BlogPage() {
           social_post_url: item.social_post_url || "",
           date: formatBlogDate(item.created_at),
         }));
-      } else {
-        initialBlogs = FALLBACK_BLOGS as BlogListItem[];
       }
     }
   } catch {

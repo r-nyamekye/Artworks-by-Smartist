@@ -5,7 +5,7 @@ import Link from "next/link";
 import { ArrowRight, Calendar } from "lucide-react";
 import { SocialEmbed } from "@/ui/SocialEmbed";
 import { supabasePublic } from "@/lib/supabase";
-import { FALLBACK_BLOGS, formatBlogDate } from "@/constants/fallbackBlogs";
+import { formatBlogDate } from "@/lib/formatDate";
 import {
   saveBlogScrollPosition,
   peekBlogScrollRestore,
@@ -36,6 +36,7 @@ export const HomeArticles: React.FC<HomeArticlesProps> = ({
   const [isLoading, setIsLoading] = useState<boolean>(
     shouldFetchClient && (!articles || articles.length === 0)
   );
+  const [hasError, setHasError] = useState<boolean>(false);
   const pendingRestoreYRef = useRef<number | null>(null);
 
   useEffect(() => {
@@ -71,7 +72,7 @@ export const HomeArticles: React.FC<HomeArticlesProps> = ({
     let isMounted = true;
     const timeoutId = setTimeout(() => {
       if (isMounted) {
-        setArticleList((prev) => (prev.length > 0 ? prev : FALLBACK_BLOGS));
+        setHasError(true);
         setIsLoading(false);
       }
     }, 5000);
@@ -80,7 +81,7 @@ export const HomeArticles: React.FC<HomeArticlesProps> = ({
       try {
         if (!supabasePublic) {
           if (isMounted) {
-            setArticleList(FALLBACK_BLOGS);
+            setHasError(true);
             setIsLoading(false);
           }
           return;
@@ -94,7 +95,10 @@ export const HomeArticles: React.FC<HomeArticlesProps> = ({
 
         if (!isMounted) return;
 
-        if (!error && data && data.length > 0) {
+        if (error) {
+          setHasError(true);
+        } else if (data && data.length > 0) {
+          setHasError(false);
           setArticleList(
             data.map((item: any) => ({
               id: item.id || item._id,
@@ -107,11 +111,11 @@ export const HomeArticles: React.FC<HomeArticlesProps> = ({
             }))
           );
         } else {
-          setArticleList(FALLBACK_BLOGS);
+          setArticleList([]);
         }
       } catch {
         if (isMounted) {
-          setArticleList(FALLBACK_BLOGS);
+          setHasError(true);
         }
       } finally {
         clearTimeout(timeoutId);
@@ -142,7 +146,19 @@ export const HomeArticles: React.FC<HomeArticlesProps> = ({
   }
 
   if (!articleList || articleList.length === 0) {
-    return null;
+    return (
+      <div className="text-center py-12 px-6 bg-gray-50 rounded-3xl border border-gray-100">
+        <Calendar className="w-9 h-9 text-gray-400 mx-auto mb-3" />
+        <p className="text-gray-700 font-medium">
+          {hasError ? "Could not load articles right now." : "No articles yet"}
+        </p>
+        <p className="text-xs text-gray-400 mt-1">
+          {hasError
+            ? "Please refresh the page in a moment."
+            : "Check back soon for new stories and pencil art insights."}
+        </p>
+      </div>
+    );
   }
 
   return (

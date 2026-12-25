@@ -5,7 +5,7 @@ import Link from "next/link";
 import { Calendar } from "lucide-react";
 import { supabasePublic } from "@/lib/supabase";
 import { SocialEmbed } from "@/ui/SocialEmbed";
-import { FALLBACK_BLOGS, formatBlogDate } from "@/constants/fallbackBlogs";
+import { formatBlogDate } from "@/lib/formatDate";
 import {
   saveBlogScrollPosition,
   peekBlogScrollRestore,
@@ -38,6 +38,7 @@ export default function BlogListClient({
   const [loading, setLoading] = useState<boolean>(
     shouldFetchClient && initialBlogs.length === 0
   );
+  const [hasError, setHasError] = useState<boolean>(false);
   const pendingRestoreRef = useRef<{ y: number; page?: number } | null>(null);
 
   useEffect(() => {
@@ -73,7 +74,7 @@ export default function BlogListClient({
     let isMounted = true;
     const timeoutId = setTimeout(() => {
       if (isMounted) {
-        setBlogsData((prev) => (prev.length > 0 ? prev : (FALLBACK_BLOGS as BlogListItem[])));
+        setHasError(true);
         setLoading(false);
       }
     }, 5000);
@@ -81,7 +82,7 @@ export default function BlogListClient({
     const fetchData = async () => {
       try {
         if (!supabasePublic) {
-          if (isMounted) setBlogsData(FALLBACK_BLOGS as BlogListItem[]);
+          if (isMounted) setHasError(true);
           return;
         }
 
@@ -103,13 +104,12 @@ export default function BlogListClient({
           date: formatBlogDate(item.created_at),
         }));
 
-        setBlogsData(
-          transformed.length > 0 ? transformed : (FALLBACK_BLOGS as BlogListItem[])
-        );
+        setHasError(false);
+        setBlogsData(transformed);
       } catch (error) {
         console.error("Error fetching blogs data", error);
         if (isMounted) {
-          setBlogsData(FALLBACK_BLOGS as BlogListItem[]);
+          setHasError(true);
         }
       } finally {
         clearTimeout(timeoutId);
@@ -165,8 +165,14 @@ export default function BlogListClient({
       ) : blogsData.length === 0 ? (
         <div className="text-center py-16 bg-gray-50 rounded-3xl border border-gray-100 max-w-lg w-full p-8 my-8">
           <Calendar className="w-10 h-10 text-gray-400 mx-auto mb-3" />
-          <p className="text-gray-600 font-medium">No blog articles published yet.</p>
-          <p className="text-xs text-gray-400 mt-1">Check back soon for new drawing stories and tutorials.</p>
+          <p className="text-gray-600 font-medium">
+            {hasError ? "Could not load articles right now." : "No articles yet"}
+          </p>
+          <p className="text-xs text-gray-400 mt-1">
+            {hasError
+              ? "Please refresh the page in a moment."
+              : "Check back soon for new drawing stories and tutorials."}
+          </p>
         </div>
       ) : (
         <>

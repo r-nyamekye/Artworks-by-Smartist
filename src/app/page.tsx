@@ -4,7 +4,7 @@ import ImageSlider from "../ui/ImageSlider";
 import { supabasePublic } from "@/lib/supabase";
 import { HomeArticles } from "@/ui/HomeArticles";
 import { CommunityTestimonials } from "@/ui/CommunityTestimonials";
-import { FALLBACK_BLOGS, formatBlogDate } from "@/constants/fallbackBlogs";
+import { formatBlogDate } from "@/lib/formatDate";
 
 export const revalidate = 0;
 
@@ -87,12 +87,7 @@ export default async function Home() {
     social_post_url: item.social_post_url || "",
   }));
 
-  const articles =
-    dbArticles.length > 0
-      ? dbArticles
-      : articlesFetchStatus === "ok"
-      ? FALLBACK_BLOGS
-      : [];
+  const articles = dbArticles;
   const shouldFetchClientArticles =
     articlesFetchStatus === "timeout" && dbArticles.length === 0;
 
