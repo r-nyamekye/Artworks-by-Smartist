@@ -6,7 +6,7 @@ import { HomeArticles } from "@/ui/HomeArticles";
 import { CommunityTestimonials } from "@/ui/CommunityTestimonials";
 import { formatBlogDate } from "@/lib/formatDate";
 
-export const revalidate = 0;
+export const revalidate = 60;
 
 const artworks = [
   {

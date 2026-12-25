@@ -10,7 +10,7 @@ export const metadata: Metadata = {
   alternates: { canonical: `${siteConfig.url}/about` },
 };
 
-export const revalidate = 0; // Disable caching for dynamic content
+export const revalidate = 60;
 
 export default async function About() {
   const [{ data: aboutData }, { data: achievementsData }] = await Promise.all([

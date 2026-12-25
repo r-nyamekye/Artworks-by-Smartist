@@ -5,7 +5,7 @@ import { supabasePublic } from "@/lib/supabase";
 import { formatBlogDate } from "@/lib/formatDate";
 import BlogDetailClient, { BlogPost } from "./BlogDetailClient";
 
-export const revalidate = 0;
+export const revalidate = 60;
 
 const UUID_REGEX =
   /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;

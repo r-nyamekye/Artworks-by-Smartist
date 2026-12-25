@@ -9,7 +9,7 @@ export const metadata: Metadata = {
   alternates: { canonical: `${siteConfig.url}/terms-of-service` },
 };
 
-export const revalidate = 0;
+export const revalidate = 60;
 
 export default async function TermsOfService() {
   const { data } = await supabase.from("policies").select("*").eq("slug", "terms-of-service").single();

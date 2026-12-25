@@ -9,7 +9,7 @@ export const metadata: Metadata = {
   alternates: { canonical: `${siteConfig.url}/privacy-policy` },
 };
 
-export const revalidate = 0;
+export const revalidate = 60;
 
 export default async function PrivacyPolicy() {
   const { data } = await supabase.from("policies").select("*").eq("slug", "privacy-policy").single();

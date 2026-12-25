@@ -9,7 +9,7 @@ export const metadata: Metadata = {
   alternates: { canonical: `${siteConfig.url}/gallery` },
 };
 
-export const revalidate = 0;
+export const revalidate = 60;
 
 export default async function GalleryPage({
   searchParams,
