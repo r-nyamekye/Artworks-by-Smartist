@@ -1,4 +1,5 @@
 import Link from "next/link";
+import Image from "next/image";
 import { FaArrowRight } from "react-icons/fa6";
 import ImageSlider from "../ui/ImageSlider";
 import { supabasePublic } from "@/lib/supabase";
@@ -213,9 +214,11 @@ export default async function Home() {
                 className="bg-white rounded-lg shadow overflow-hidden flex flex-col hover:shadow-xl transition-all duration-300 group cursor-pointer"
               >
                 <div className="relative flex-1 flex items-center justify-center bg-gray-100 aspect-[4/3] md:aspect-square overflow-hidden">
-                  <img
+                  <Image
                     src={product.src}
-                    className="object-cover object-center w-full h-full group-hover:scale-105 transition-transform duration-500"
+                    fill
+                    sizes="(max-width: 768px) 100vw, 33vw"
+                    className="object-cover object-center group-hover:scale-105 transition-transform duration-500"
                     alt={product.category}
                   />
                   {/* Gradient overlay */}

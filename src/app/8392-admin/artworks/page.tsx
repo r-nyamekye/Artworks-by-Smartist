@@ -1,5 +1,6 @@
 "use client";
 import { useState, useEffect, useRef, useMemo } from "react";
+import Image from "next/image";
 import { supabase } from "@/lib/supabase";
 import toast from "react-hot-toast";
 import {
@@ -17,6 +18,7 @@ import {
 import Loading from "@/ui/Loading";
 import { useConfirm } from "@/context/ConfirmContext";
 import { DEFAULT_CATEGORIES } from "@/constants/categories";
+import { compressAndPrepareImage } from "@/lib/imageUpload";
 
 type AdminSortOption = "newest" | "oldest" | "name_asc" | "name_desc" | "category";
 
@@ -217,15 +219,16 @@ export default function ArtworksManager() {
     try {
       let imageUrl = formData.existingImageUrl;
 
-      // If there's a new file, upload it to storage
+      // If there's a new file, compress client-side and upload with a random filename
       if (formData.imageFile) {
-        const fileExt = formData.imageFile.name.split(".").pop();
-        const fileName = `${Date.now()}-${Math.random().toString(36).substring(2, 9)}.${fileExt}`;
-        const filePath = `artworks/${fileName}`;
+        const prepared = await compressAndPrepareImage(formData.imageFile);
+        const filePath = `artworks/${prepared.fileName}`;
 
         const { error: uploadError } = await supabase.storage
           .from("images")
-          .upload(filePath, formData.imageFile);
+          .upload(filePath, prepared.file, {
+            contentType: prepared.contentType,
+          });
 
         if (uploadError) throw uploadError;
 
@@ -422,11 +425,13 @@ export default function ArtworksManager() {
               </label>
 
               {formData.existingImageUrl && !formData.imageFile && (
-                <div className="mb-4 relative inline-block">
-                  <img
+                <div className="mb-4 relative w-32 h-32 rounded-lg overflow-hidden border border-gray-200 shadow-sm">
+                  <Image
                     src={formData.existingImageUrl}
                     alt="Current Artwork"
-                    className="w-32 h-32 object-cover rounded-lg border border-gray-200 shadow-sm"
+                    fill
+                    sizes="128px"
+                    className="object-cover"
                   />
                   <span className="absolute bottom-1 left-1 bg-black/60 text-white text-[10px] px-2 py-0.5 rounded">
                     Current Image
@@ -436,7 +441,7 @@ export default function ArtworksManager() {
 
               <input
                 type="file"
-                accept="image/*"
+                accept="image/jpeg,image/png,image/webp,image/gif,image/avif"
                 ref={fileInputRef}
                 onChange={(e) => {
                   if (e.target.files && e.target.files[0]) {
@@ -673,9 +678,11 @@ export default function ArtworksManager() {
                     >
                       <td className="p-4">
                         {item.images?.[0] ? (
-                          <img
+                          <Image
                             src={item.images[0]}
-                            alt={item.name}
+                            alt={item.name || "Artwork"}
+                            width={56}
+                            height={56}
                             className="w-14 h-14 rounded-lg object-cover border border-gray-200 shadow-sm"
                           />
                         ) : (
@@ -767,15 +774,17 @@ export default function ArtworksManager() {
                   key={item.id}
                   className="bg-white p-4 rounded-xl shadow-sm border border-gray-200 flex items-center gap-4"
                 >
-                  <div className="w-20 h-20 shrink-0">
+                  <div className="relative w-20 h-20 shrink-0 rounded-lg overflow-hidden border border-gray-100 shadow-sm">
                     {item.images?.[0] ? (
-                      <img
+                      <Image
                         src={item.images[0]}
-                        alt={item.name}
-                        className="w-full h-full rounded-lg object-cover border border-gray-100 shadow-sm"
+                        alt={item.name || "Artwork"}
+                        fill
+                        sizes="80px"
+                        className="object-cover"
                       />
                     ) : (
-                      <div className="w-full h-full bg-gray-100 rounded-lg flex items-center justify-center border border-gray-100">
+                      <div className="w-full h-full bg-gray-100 flex items-center justify-center">
                         <ImageIcon className="w-6 h-6 text-gray-400" />
                       </div>
                     )}

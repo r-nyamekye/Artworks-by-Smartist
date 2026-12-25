@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Image from "next/image";
 import { siteConfig } from "@/config";
 import Container from "@/ui/Container";
 import { supabase } from "@/lib/supabase";
@@ -35,12 +36,13 @@ export default async function About() {
           </header>
 
           {/* Large Image Placeholder */}
-          <div className="bg-gray-200 rounded-xl w-full mx-auto mb-16 flex items-center justify-center h-80 md:h-[500px] overflow-hidden">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img
+          <div className="relative bg-gray-200 rounded-xl w-full mx-auto mb-16 flex items-center justify-center h-80 md:h-[500px] overflow-hidden">
+            <Image
               src="/Artist@work.jpg"
-              alt=""
-              className="w-full h-full object-cover rounded-xl"
+              alt="Smartist working on a pencil portrait"
+              fill
+              sizes="(max-width: 1280px) 100vw, 1280px"
+              className="object-cover rounded-xl"
             />
           </div>
 
@@ -98,12 +100,13 @@ export default async function About() {
             </div>
 
             {/* Right Column - Image Placeholder */}
-            <div className="bg-gray-200 rounded-xl aspect-video flex items-center justify-center">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img
+            <div className="relative bg-gray-200 rounded-xl h-80 md:h-96 overflow-hidden">
+              <Image
                 src="/satisfied-costumer-3.jpg"
-                alt=""
-                className="w-full h-80 md:h-96 object-cover rounded-xl"
+                alt="Client holding a commissioned pencil portrait"
+                fill
+                sizes="(max-width: 768px) 100vw, 50vw"
+                className="object-cover rounded-xl"
               />
             </div>
           </div>
@@ -226,12 +229,13 @@ export default async function About() {
           <div className="w-full flex flex-col md:flex-row gap-8 items-center">
             {/* Image Placeholder */}
             <div className="flex-1 w-full">
-              <div className="w-full bg-gray-200 rounded-xl flex items-center justify-center relative">
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img
+              <div className="w-full h-80 md:h-[450px] bg-gray-200 rounded-xl flex items-center justify-center relative overflow-hidden">
+                <Image
                   src="/award-image.JPG"
                   alt="Smartist receiving award"
-                  className="w-full h-80 rounded-xl md:h-[450px] object-cover object-top"
+                  fill
+                  sizes="(max-width: 768px) 100vw, 50vw"
+                  className="rounded-xl object-cover object-top"
                 />
               </div>
             </div>

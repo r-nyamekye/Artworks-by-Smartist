@@ -1,5 +1,6 @@
 "use client";
 import { useState } from "react";
+import Image from "next/image";
 import {
   Dialog,
   DialogPanel,
@@ -30,11 +31,13 @@ const ProductCard = ({ item }: Props) => {
   return (
     <div className="rounded-xl bg-white shadow-sm overflow-hidden transition-all duration-300 cursor-pointer hover:shadow-xl hover:-translate-y-1">
       <div className="w-full h-60 relative group rounded-lg overflow-hidden">
-        <img
+        <Image
           onClick={open}
           src={item?.images[0]}
           alt={altText}
-          className="w-full h-full rounded-lg object-cover transition-transform duration-500 group-hover:scale-110"
+          fill
+          sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
+          className="rounded-lg object-cover transition-transform duration-500 group-hover:scale-110"
         />
         {/* Subtle overlay on hover */}
         <div className="absolute inset-0 bg-black/0 group-hover:bg-black/10 transition-colors duration-300 pointer-events-none rounded-lg" />
@@ -57,11 +60,13 @@ const ProductCard = ({ item }: Props) => {
                 leaveTo="opacity-0 transform-[scale(50%)] -translate-y-10"
               >
                 <DialogPanel className="w-full max-w-lg rounded-xl bg-black/10  z-50 p-6">
-                  <div>
-                    <img
+                  <div className="relative w-full h-[65vh] max-h-[600px]">
+                    <Image
                       src={item?.images[0]}
                       alt={altText}
-                      className="w-full object-cover rounded-lg h-full md:h-[500px] lg:h-[600px]"
+                      fill
+                      sizes="(max-width: 640px) 95vw, 512px"
+                      className="object-cover rounded-lg"
                     />
                   </div>
                   {item?.social_post_url && (

@@ -1,5 +1,6 @@
 "use client";
 import Link from "next/link";
+import Image from "next/image";
 import { useRef, useEffect } from "react";
 import {
   IoCloseSharp,
@@ -83,7 +84,13 @@ export const Sidebar = ({ isOpen, onClose }: SidebarProps) => {
 
         {/* Sidebar content */}
         <div className="mt-12 ml-8 translate-x-5" id="profile">
-          <img src="/award-image.JPG" alt="Award" className="w-32 rounded-xl shadow-md" />
+          <Image
+            src="/award-image.JPG"
+            alt="Smartist award"
+            width={128}
+            height={128}
+            className="w-32 h-32 object-cover object-top rounded-xl shadow-md"
+          />
           {/* Social Icons */}
           <div className="flex gap-4 mt-6 items-center">
             <a

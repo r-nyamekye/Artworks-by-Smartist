@@ -2,6 +2,7 @@
 
 import React, { useState, useEffect } from "react";
 import Link from "next/link";
+import Image from "next/image";
 import { Calendar, ArrowLeft, ArrowRight, BookOpen } from "lucide-react";
 import { supabasePublic } from "@/lib/supabase";
 import { SocialEmbed } from "@/ui/SocialEmbed";
@@ -235,10 +236,13 @@ export default function BlogDetailClient({
       {/* Featured Image */}
       {blog.image && (
         <div className="relative aspect-[16/10] sm:aspect-[16/9] w-full rounded-2xl sm:rounded-3xl overflow-hidden bg-gray-100 shadow-sm mb-10 border border-gray-100">
-          <img
+          <Image
             src={blog.image}
             alt={blog.title || "Blog cover"}
-            className="w-full h-full object-cover object-center"
+            fill
+            priority
+            sizes="(max-width: 896px) 100vw, 896px"
+            className="object-cover object-center"
           />
         </div>
       )}
@@ -294,12 +298,14 @@ export default function BlogDetailClient({
                 href={`/blog/${encodeURIComponent(String(related.id))}`}
                 className="group flex flex-col cursor-pointer"
               >
-                <div className="aspect-[16/10] sm:aspect-square w-full rounded-2xl overflow-hidden bg-gray-100 shadow-xs mb-3 group-hover:shadow-md transition-shadow">
+                <div className="relative aspect-[16/10] sm:aspect-square w-full rounded-2xl overflow-hidden bg-gray-100 shadow-xs mb-3 group-hover:shadow-md transition-shadow">
                   {related.image ? (
-                    <img
+                    <Image
                       src={related.image}
                       alt={related.title}
-                      className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                      fill
+                      sizes="(max-width: 640px) 50vw, 300px"
+                      className="object-cover group-hover:scale-105 transition-transform duration-500"
                     />
                   ) : (
                     <div className="w-full h-full flex items-center justify-center text-gray-300">

@@ -1,5 +1,6 @@
 "use client";
 import * as React from "react";
+import Image from "next/image";
 import Autoplay from "embla-carousel-autoplay";
 import {
   Carousel,
@@ -58,10 +59,13 @@ const ImageSlider = () => {
           {sliderImages.map((slide) => (
             <CarouselItem key={slide.id} className="pl-0 basis-full">
               <div className="w-full h-full min-h-[350px] md:min-h-[500px] relative">
-                <img
+                <Image
                   src={slide.src}
-                  alt={`Slide ${slide.id}`}
-                  className="w-full h-full object-cover"
+                  alt={`Featured pencil artwork slide ${slide.id}`}
+                  fill
+                  sizes="(max-width: 768px) 90vw, 448px"
+                  priority={slide.id === 1}
+                  className="object-cover"
                 />
               </div>
             </CarouselItem>

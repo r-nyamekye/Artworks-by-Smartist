@@ -1,6 +1,7 @@
 "use client";
 import React, { useState, useEffect, useRef } from "react";
 import Link from "next/link";
+import Image from "next/image";
 import { Menu } from "lucide-react";
 import { Sidebar } from "./Sidebar";
 
@@ -66,10 +67,12 @@ export const Header: React.FC<HeaderProps> = ({ className = "" }) => {
           {/* Logo */}
           <div className="flex items-center z-10">
             <Link href={"/"}>
-              <img
+              <Image
                 src="/smartist-logo-1.jpg"
-                alt="logo"
-                className="w-[40px] rounded-full"
+                alt="Artworks by Smartist logo"
+                width={40}
+                height={40}
+                className="w-[40px] h-[40px] rounded-full object-cover"
               />
             </Link>
           </div>

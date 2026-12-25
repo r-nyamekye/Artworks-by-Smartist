@@ -2,6 +2,7 @@
 
 import { useState, useEffect, useRef } from "react";
 import Link from "next/link";
+import Image from "next/image";
 import { Calendar } from "lucide-react";
 import { supabasePublic } from "@/lib/supabase";
 import { SocialEmbed } from "@/ui/SocialEmbed";
@@ -192,9 +193,11 @@ export default function BlogListClient({
                   {/* Rounded media container - shortened height on mobile */}
                   <div className="relative aspect-[16/10] sm:aspect-square w-full rounded-2xl sm:rounded-[28px] overflow-hidden bg-gray-100 shadow-sm transition-all duration-300 group-hover:shadow-md">
                     {item.image ? (
-                      <img
+                      <Image
                         src={item.image}
-                        className="w-full h-full object-cover object-center transition-transform duration-500 group-hover:scale-105"
+                        fill
+                        sizes="(max-width: 640px) 100vw, (max-width: 768px) 50vw, 33vw"
+                        className="object-cover object-center transition-transform duration-500 group-hover:scale-105"
                         alt={item.title || "Blog post"}
                       />
                     ) : item.social_post_url ? (

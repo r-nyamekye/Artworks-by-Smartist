@@ -1,9 +1,11 @@
 "use client";
 import { useState, useEffect, useRef } from "react";
+import Image from "next/image";
 import { supabase } from "@/lib/supabase";
 import toast from "react-hot-toast";
 import { Plus, Edit2, Trash2, X, Upload } from "lucide-react";
 import Loading from "@/ui/Loading";
+import { compressAndPrepareImage } from "@/lib/imageUpload";
 
 export default function BlogsManager() {
   const [blogs, setBlogs] = useState<any[]>([]);
@@ -74,12 +76,14 @@ export default function BlogsManager() {
       let imageUrl = formData.existingImageUrl;
 
       if (formData.imageFile) {
-        const fileExt = formData.imageFile.name.split('.').pop();
-        const fileName = `blogs/${Math.random()}.${fileExt}`;
-        
+        const prepared = await compressAndPrepareImage(formData.imageFile);
+        const fileName = `blogs/${prepared.fileName}`;
+
         const { error: uploadError } = await supabase.storage
           .from('images')
-          .upload(fileName, formData.imageFile);
+          .upload(fileName, prepared.file, {
+            contentType: prepared.contentType,
+          });
 
         if (uploadError) throw uploadError;
 
@@ -168,14 +172,14 @@ export default function BlogsManager() {
               <label className="block text-sm font-medium text-gray-700 mb-2">Cover Image</label>
               
               {formData.existingImageUrl && !formData.imageFile && (
-                <div className="mb-4">
-                  <img src={formData.existingImageUrl} alt="Current" className="w-48 h-32 object-cover rounded-lg" />
+                <div className="mb-4 relative w-48 h-32 rounded-lg overflow-hidden">
+                  <Image src={formData.existingImageUrl} alt="Current blog image" fill sizes="192px" className="object-cover" />
                 </div>
               )}
 
               <input
                 type="file"
-                accept="image/*"
+                accept="image/jpeg,image/png,image/webp,image/gif,image/avif"
                 ref={fileInputRef}
                 onChange={(e) => {
                   if (e.target.files && e.target.files[0]) {
@@ -237,7 +241,7 @@ export default function BlogsManager() {
                   <tr key={item.id} className="border-b border-gray-100 hover:bg-gray-50">
                     <td className="p-4">
                       {item.image ? (
-                        <img src={item.image} alt={item.title} className="w-16 h-12 rounded object-cover" />
+                        <Image src={item.image} alt={item.title || "Blog post"} width={64} height={48} className="w-16 h-12 rounded object-cover" />
                       ) : (
                         <div className="w-16 h-12 bg-gray-200 rounded"></div>
                       )}
@@ -273,8 +277,8 @@ export default function BlogsManager() {
             {blogs.map((item) => (
               <div key={item.id} className="bg-white p-4 rounded-xl shadow-sm border border-gray-200 space-y-3">
                 {item.image ? (
-                  <div className="w-full h-40 rounded-lg overflow-hidden bg-gray-100">
-                    <img src={item.image} alt={item.title} className="w-full h-full object-cover" />
+                  <div className="relative w-full h-40 rounded-lg overflow-hidden bg-gray-100">
+                    <Image src={item.image} alt={item.title || "Blog post"} fill sizes="100vw" className="object-cover" />
                   </div>
                 ) : (
                   <div className="w-full h-40 bg-gray-100 rounded-lg flex items-center justify-center text-gray-400">

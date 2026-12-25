@@ -1,5 +1,6 @@
 "use client";
 import { useState, useEffect } from "react";
+import Image from "next/image";
 import { supabase } from "@/lib/supabase";
 import toast from "react-hot-toast";
 import { Plus, Edit2, Trash2, X } from "lucide-react";
@@ -197,9 +198,11 @@ export default function TutorialsManager() {
                 {tutorials.map((item) => (
                   <tr key={item.id} className="border-b border-gray-100 hover:bg-gray-50">
                     <td className="p-4">
-                      <img 
-                        src={`https://img.youtube.com/vi/${item.youtube_id}/default.jpg`} 
-                        alt="Thumbnail" 
+                      <Image
+                        src={`https://img.youtube.com/vi/${item.youtube_id}/default.jpg`}
+                        alt={item.title || "Tutorial thumbnail"}
+                        width={64}
+                        height={48}
                         className="w-16 h-12 rounded object-cover"
                       />
                     </td>
@@ -233,11 +236,13 @@ export default function TutorialsManager() {
           <div className="block md:hidden space-y-4">
             {tutorials.map((item) => (
               <div key={item.id} className="bg-white p-4 rounded-xl shadow-sm border border-gray-200 flex items-center gap-4">
-                <div className="w-24 h-16 shrink-0 rounded-md overflow-hidden bg-gray-100">
-                  <img 
-                    src={`https://img.youtube.com/vi/${item.youtube_id}/default.jpg`} 
-                    alt="Thumbnail" 
-                    className="w-full h-full object-cover"
+                <div className="relative w-24 h-16 shrink-0 rounded-md overflow-hidden bg-gray-100">
+                  <Image
+                    src={`https://img.youtube.com/vi/${item.youtube_id}/default.jpg`}
+                    alt={item.title || "Tutorial thumbnail"}
+                    fill
+                    sizes="96px"
+                    className="object-cover"
                   />
                 </div>
                 

@@ -1,4 +1,5 @@
 "use client";
+import Image from "next/image";
 import YouTube from "react-youtube";
 
 const awards = [
@@ -66,12 +67,15 @@ export default function ArtistProfile() {
               key={id}
               className="bg-white rounded-lg border border-gray-200 overflow-hidden shadow-sm hover:shadow-md transition-shadow"
             >
-              <img
-                src={image}
-                alt={title}
-                className="w-full h-56 object-cover object-top"
-                loading="lazy"
-              />
+              <div className="relative w-full h-56">
+                <Image
+                  src={image}
+                  alt={title}
+                  fill
+                  sizes="(max-width: 768px) 100vw, 50vw"
+                  className="object-cover object-top"
+                />
+              </div>
               <div className="p-6">
                 <h3 className="text-xl font-semibold mb-2 text-gray-900">
                   {title} ({year})
