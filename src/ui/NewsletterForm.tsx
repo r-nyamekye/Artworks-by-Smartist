@@ -2,9 +2,13 @@
 import { useState, useEffect } from "react";
 import { supabase } from "@/lib/supabase";
 import toast from "react-hot-toast";
+import { TurnstileWidget, verifyTurnstileToken } from "@/ui/TurnstileWidget";
 
 export const NewsletterForm = () => {
   const [email, setEmail] = useState("");
+  const [website, setWebsite] = useState("");
+  const [turnstileToken, setTurnstileToken] = useState("");
+  const [turnstileReset, setTurnstileReset] = useState(0);
   const [status, setStatus] = useState<"idle" | "loading" | "success" | "error">("idle");
   const [isSubscribed, setIsSubscribed] = useState(false);
   const [initialCheckDone, setInitialCheckDone] = useState(false);
@@ -20,6 +24,14 @@ export const NewsletterForm = () => {
 
   const handleSubscribe = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (website) {
+      // Honeypot caught bot submission
+      toast.success("Thanks for subscribing!");
+      setEmail("");
+      setWebsite("");
+      return;
+    }
+
     const trimmedEmail = email.trim();
     if (!trimmedEmail || trimmedEmail.length < 4 || trimmedEmail.length > 255) {
       toast.error("Please enter a valid email address.");
@@ -29,6 +41,15 @@ export const NewsletterForm = () => {
     setStatus("loading");
 
     try {
+      const verification = await verifyTurnstileToken(turnstileToken);
+      if (!verification.ok) {
+        toast.error(verification.error || "Please complete the verification check.");
+        setTurnstileToken("");
+        setTurnstileReset((prev) => prev + 1);
+        setStatus("error");
+        return;
+      }
+
       // Check if email already exists as requested by user
       const { data: existingSubscriber } = await supabase
         .from("newsletter_subscribers")
@@ -57,6 +78,8 @@ export const NewsletterForm = () => {
         toast.success("Thanks for subscribing!");
         setStatus("success");
         setEmail("");
+        setTurnstileToken("");
+        setTurnstileReset((prev) => prev + 1);
         
         // Save to local storage
         localStorage.setItem("newsletter_subscribed", "true");
@@ -80,24 +103,44 @@ export const NewsletterForm = () => {
         isSubscribed ? "max-h-0 opacity-0 mt-0" : "max-h-40 opacity-100 mt-4"
       }`}
     >
-      <form onSubmit={handleSubscribe} className="w-full flex items-center">
-        <input
-          type="email"
-          required
-          maxLength={255}
-          placeholder="Enter your email"
-          value={email}
-          onChange={(e) => setEmail(e.target.value)}
-          disabled={status === "loading" || status === "success"}
-          className="w-full px-4 py-2 border border-gray-300 rounded-l-md focus:outline-none focus:ring-1 focus:ring-gray-900 disabled:bg-gray-100 disabled:text-gray-500"
+      <form onSubmit={handleSubscribe} className="w-full flex flex-col gap-2">
+        {/* Honeypot field for bot spam prevention */}
+        <div className="hidden" aria-hidden="true" style={{ display: "none" }}>
+          <label htmlFor="newsletter_website">Website</label>
+          <input
+            type="text"
+            id="newsletter_website"
+            name="newsletter_website"
+            tabIndex={-1}
+            autoComplete="off"
+            value={website}
+            onChange={(e) => setWebsite(e.target.value)}
+          />
+        </div>
+        <div className="w-full flex items-center">
+          <input
+            type="email"
+            required
+            maxLength={255}
+            placeholder="Enter your email"
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+            disabled={status === "loading" || status === "success"}
+            className="w-full px-4 py-2 border border-gray-300 rounded-l-md focus:outline-none focus:ring-1 focus:ring-gray-900 disabled:bg-gray-100 disabled:text-gray-500"
+          />
+          <button
+            type="submit"
+            disabled={status === "loading" || status === "success"}
+            className="bg-gray-900 text-white px-4 py-2 rounded-r-md font-semibold hover:bg-gray-800 transition duration-300 disabled:bg-gray-400 disabled:cursor-not-allowed whitespace-nowrap"
+          >
+            {status === "loading" ? "Subscribing..." : "Subscribe"}
+          </button>
+        </div>
+        <TurnstileWidget
+          onVerify={(token) => setTurnstileToken(token)}
+          onExpire={() => setTurnstileToken("")}
+          resetSignal={turnstileReset}
         />
-        <button
-          type="submit"
-          disabled={status === "loading" || status === "success"}
-          className="bg-gray-900 text-white px-4 py-2 rounded-r-md font-semibold hover:bg-gray-800 transition duration-300 disabled:bg-gray-400 disabled:cursor-not-allowed whitespace-nowrap"
-        >
-          {status === "loading" ? "Subscribing..." : "Subscribe"}
-        </button>
       </form>
     </div>
   );

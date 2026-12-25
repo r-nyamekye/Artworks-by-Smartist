@@ -3,10 +3,13 @@ import React, { useRef, useState } from "react";
 import emailjs from "@emailjs/browser";
 import toast from "react-hot-toast";
 import { supabase } from "@/lib/supabase";
+import { TurnstileWidget, verifyTurnstileToken } from "@/ui/TurnstileWidget";
 
 const ContactForm: React.FC = () => {
   const form = useRef<HTMLFormElement | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [turnstileToken, setTurnstileToken] = useState("");
+  const [turnstileReset, setTurnstileReset] = useState(0);
 
   const sendEmail = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
@@ -45,6 +48,15 @@ const ContactForm: React.FC = () => {
     }
 
     try {
+      const verification = await verifyTurnstileToken(turnstileToken);
+      if (!verification.ok) {
+        toast.error(verification.error || "Please complete the verification check.");
+        setTurnstileToken("");
+        setTurnstileReset((prev) => prev + 1);
+        setIsSubmitting(false);
+        return;
+      }
+
       // Save to Supabase with enforced unread status
       const { error: supabaseError } = await supabase
         .from("contact_messages")
@@ -60,6 +72,8 @@ const ContactForm: React.FC = () => {
 
       toast.success("Your message has been sent successfully!");
       form.current?.reset();
+      setTurnstileToken("");
+      setTurnstileReset((prev) => prev + 1);
     } catch (error) {
       console.error("FAILED...", error);
       toast.error("Failed to send your message. Please try again.");
@@ -129,6 +143,12 @@ const ContactForm: React.FC = () => {
           required
         />
       </div>
+
+      <TurnstileWidget
+        onVerify={(token) => setTurnstileToken(token)}
+        onExpire={() => setTurnstileToken("")}
+        resetSignal={turnstileReset}
+      />
 
       <button
         type="submit"

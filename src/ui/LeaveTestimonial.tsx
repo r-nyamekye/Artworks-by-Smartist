@@ -4,6 +4,7 @@ import React, { useState } from "react";
 import { supabase } from "@/lib/supabase";
 import toast from "react-hot-toast";
 import { X, Send, Sparkles, MessageSquare } from "lucide-react";
+import { TurnstileWidget, verifyTurnstileToken } from "@/ui/TurnstileWidget";
 
 interface LeaveTestimonialProps {
   onTestimonialSubmitted?: (testimonial: any) => void;
@@ -14,6 +15,8 @@ export const LeaveTestimonial: React.FC<LeaveTestimonialProps> = ({
 }) => {
   const [isOpen, setIsOpen] = useState(false);
   const [loading, setLoading] = useState(false);
+  const [turnstileToken, setTurnstileToken] = useState("");
+  const [turnstileReset, setTurnstileReset] = useState(0);
   const [formData, setFormData] = useState({
     name: "",
     role: "",
@@ -65,6 +68,15 @@ export const LeaveTestimonial: React.FC<LeaveTestimonialProps> = ({
     };
 
     try {
+      const verification = await verifyTurnstileToken(turnstileToken);
+      if (!verification.ok) {
+        toast.error(verification.error || "Please complete the verification check.");
+        setTurnstileToken("");
+        setTurnstileReset((prev) => prev + 1);
+        setLoading(false);
+        return;
+      }
+
       // Attempt to save to Supabase
       if (supabase) {
         // Do not chain .select() here because unapproved/pending testimonials
@@ -91,6 +103,8 @@ export const LeaveTestimonial: React.FC<LeaveTestimonialProps> = ({
       // Close modal and reset form
       setIsOpen(false);
       setFormData({ name: "", role: "", text: "", social_post_url: "", website: "" });
+      setTurnstileToken("");
+      setTurnstileReset((prev) => prev + 1);
     } catch (err: any) {
       console.error("Testimonial submission failed:", err);
       // Failure toast
@@ -224,6 +238,12 @@ export const LeaveTestimonial: React.FC<LeaveTestimonialProps> = ({
                   Share a post featuring our artwork to embed with your review.
                 </p>
               </div>
+
+              <TurnstileWidget
+                onVerify={(token) => setTurnstileToken(token)}
+                onExpire={() => setTurnstileToken("")}
+                resetSignal={turnstileReset}
+              />
 
               {/* Actions */}
               <div className="mt-4 pt-4 border-t border-gray-100 flex justify-end gap-3">
