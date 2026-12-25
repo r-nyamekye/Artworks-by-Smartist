@@ -1,11 +1,17 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import Link from "next/link";
 import { ArrowRight, Calendar } from "lucide-react";
 import { SocialEmbed } from "@/ui/SocialEmbed";
-import { supabase } from "@/lib/supabase";
-import { formatBlogDate } from "@/constants/fallbackBlogs";
+import { supabasePublic } from "@/lib/supabase";
+import { FALLBACK_BLOGS, formatBlogDate } from "@/constants/fallbackBlogs";
+import {
+  saveBlogScrollPosition,
+  peekBlogScrollRestore,
+  clearBlogScrollRestore,
+  scrollToSavedY,
+} from "@/lib/blogScroll";
 
 export interface BlogItem {
   id?: string | number;
@@ -19,27 +25,76 @@ export interface BlogItem {
 
 interface HomeArticlesProps {
   articles: BlogItem[];
+  shouldFetchClient?: boolean;
 }
 
-export const HomeArticles: React.FC<HomeArticlesProps> = ({ articles }) => {
+export const HomeArticles: React.FC<HomeArticlesProps> = ({
+  articles,
+  shouldFetchClient = false,
+}) => {
   const [articleList, setArticleList] = useState<BlogItem[]>(articles || []);
+  const [isLoading, setIsLoading] = useState<boolean>(
+    shouldFetchClient && (!articles || articles.length === 0)
+  );
+  const pendingRestoreYRef = useRef<number | null>(null);
 
   useEffect(() => {
-    setArticleList(articles || []);
+    const saved = peekBlogScrollRestore("home");
+    if (saved) {
+      pendingRestoreYRef.current = saved.y;
+      clearBlogScrollRestore("home");
+    }
+  }, []);
+
+  useEffect(() => {
+    if (isLoading || pendingRestoreYRef.current === null) return;
+    const targetY = pendingRestoreYRef.current;
+    pendingRestoreYRef.current = null;
+    scrollToSavedY(targetY);
+  }, [isLoading, articleList.length]);
+
+  useEffect(() => {
+    // Only sync incoming SSR articles when we actually received some,
+    // so a parent re-render with an empty fallback array never wipes
+    // articles already loaded on the client back to a loading skeleton.
+    if (articles && articles.length > 0) {
+      setArticleList(articles);
+      setIsLoading(false);
+    }
   }, [articles]);
 
   useEffect(() => {
+    // Only fetch on the client when SSR timed out or failed, so cards never
+    // swap out from under the user's cursor right as they click one.
+    if (!shouldFetchClient || (articles && articles.length > 0)) return;
+
     let isMounted = true;
+    const timeoutId = setTimeout(() => {
+      if (isMounted) {
+        setArticleList((prev) => (prev.length > 0 ? prev : FALLBACK_BLOGS));
+        setIsLoading(false);
+      }
+    }, 5000);
+
     const fetchFresh = async () => {
       try {
-        if (!supabase) return;
-        const { data, error } = await supabase
+        if (!supabasePublic) {
+          if (isMounted) {
+            setArticleList(FALLBACK_BLOGS);
+            setIsLoading(false);
+          }
+          return;
+        }
+        const { data, error } = await supabasePublic
           .from("blogs")
           .select("*")
           .order("created_at", { ascending: false })
+          .order("id", { ascending: false })
           .limit(3);
 
-        if (!error && data && data.length > 0 && isMounted) {
+        if (!isMounted) return;
+
+        if (!error && data && data.length > 0) {
           setArticleList(
             data.map((item: any) => ({
               id: item.id || item._id,
@@ -51,16 +106,40 @@ export const HomeArticles: React.FC<HomeArticlesProps> = ({ articles }) => {
               social_post_url: item.social_post_url || "",
             }))
           );
+        } else {
+          setArticleList(FALLBACK_BLOGS);
         }
       } catch {
-        // Silently preserve current articles
+        if (isMounted) {
+          setArticleList(FALLBACK_BLOGS);
+        }
+      } finally {
+        clearTimeout(timeoutId);
+        if (isMounted) {
+          setIsLoading(false);
+        }
       }
     };
     fetchFresh();
     return () => {
       isMounted = false;
+      clearTimeout(timeoutId);
     };
-  }, []);
+  }, [shouldFetchClient, articles]);
+
+  if (isLoading) {
+    return (
+      <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-8 animate-pulse">
+        {[...Array(3)].map((_, i) => (
+          <div key={i} className="flex flex-col gap-3">
+            <div className="aspect-[16/10] sm:aspect-square w-full bg-gray-200 rounded-2xl sm:rounded-[28px]" />
+            <div className="h-4 bg-gray-200 rounded-full w-3/4 mt-1" />
+            <div className="h-3.5 bg-gray-200 rounded-full w-1/2" />
+          </div>
+        ))}
+      </div>
+    );
+  }
 
   if (!articleList || articleList.length === 0) {
     return null;
@@ -72,12 +151,15 @@ export const HomeArticles: React.FC<HomeArticlesProps> = ({ articles }) => {
       <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-8">
         {articleList.map((article, idx) => {
           const displayImage = article.image || article.src;
-          const blogHref = article.id ? `/blog/${article.id}` : "/blog";
+          const blogHref = article.id
+            ? `/blog/${encodeURIComponent(String(article.id))}?from=home`
+            : "/blog";
 
           return (
             <Link
               key={article.id || idx}
               href={blogHref}
+              onClick={() => saveBlogScrollPosition("home")}
               className="group flex flex-col cursor-pointer"
             >
               {/* Media Container - shortened on mobile */}

@@ -2,7 +2,7 @@
 import { useEffect, useState } from "react";
 import { supabase } from "@/lib/supabase";
 import Link from "next/link";
-import { Image as ImageIcon, FileText, Video, Users, MessageSquare, ShoppingBag } from "lucide-react";
+import { Image as ImageIcon, FileText, Video, Users, MessageSquare } from "lucide-react";
 
 export default function AdminDashboard() {
   const [stats, setStats] = useState({
@@ -11,18 +11,16 @@ export default function AdminDashboard() {
     tutorials: 0,
     subscribers: 0,
     messages: 0,
-    orders: 0,
   });
 
   useEffect(() => {
     async function fetchStats() {
-      const [{ count: artworks }, { count: blogs }, { count: tutorials }, { count: subscribers }, { count: messages }, { count: orders }] = await Promise.all([
+      const [{ count: artworks }, { count: blogs }, { count: tutorials }, { count: subscribers }, { count: messages }] = await Promise.all([
         supabase.from("products").select("*", { count: "exact", head: true }),
         supabase.from("blogs").select("*", { count: "exact", head: true }),
         supabase.from("tutorials").select("*", { count: "exact", head: true }),
         supabase.from("newsletter_subscribers").select("*", { count: "exact", head: true }),
         supabase.from("contact_messages").select("*", { count: "exact", head: true }),
-        supabase.from("orders").select("*", { count: "exact", head: true }),
       ]);
 
       setStats({
@@ -31,7 +29,6 @@ export default function AdminDashboard() {
         tutorials: tutorials || 0,
         subscribers: subscribers || 0,
         messages: messages || 0,
-        orders: orders || 0,
       });
     }
 
@@ -39,7 +36,6 @@ export default function AdminDashboard() {
   }, []);
 
   const statCards = [
-    { title: "Total Orders", value: stats.orders, icon: ShoppingBag, href: "/8392-admin/orders", color: "bg-indigo-500" },
     { title: "Total Artworks", value: stats.artworks, icon: ImageIcon, href: "/8392-admin/artworks", color: "bg-blue-500" },
     { title: "Total Blogs", value: stats.blogs, icon: FileText, href: "/8392-admin/blogs", color: "bg-green-500" },
     { title: "Total Tutorials", value: stats.tutorials, icon: Video, href: "/8392-admin/tutorials", color: "bg-purple-500" },

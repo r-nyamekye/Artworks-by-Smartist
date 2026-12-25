@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { FaArrowRight } from "react-icons/fa6";
 import ImageSlider from "../ui/ImageSlider";
-import { supabase } from "@/lib/supabase";
+import { supabasePublic } from "@/lib/supabase";
 import { HomeArticles } from "@/ui/HomeArticles";
 import { CommunityTestimonials } from "@/ui/CommunityTestimonials";
 import { FALLBACK_BLOGS, formatBlogDate } from "@/constants/fallbackBlogs";
@@ -25,22 +25,25 @@ const artworks = [
 
 export default async function Home() {
   let rawArticles: any[] = [];
+  let articlesFetchStatus: "ok" | "timeout" = "timeout";
   let rawTestimonials: any[] = [];
 
   try {
     const fetchArticles = async () => {
-      if (!supabase) return [];
-      const { data } = await supabase
+      if (!supabasePublic) return { status: "timeout" as const, data: [] as any[] };
+      const { data, error } = await supabasePublic
         .from("blogs")
         .select("*")
         .order("created_at", { ascending: false })
+        .order("id", { ascending: false })
         .limit(3);
-      return data || [];
+      if (error) return { status: "timeout" as const, data: [] as any[] };
+      return { status: "ok" as const, data: data || [] };
     };
 
     const fetchTestimonials = async () => {
-      if (!supabase) return [];
-      const { data } = await supabase
+      if (!supabasePublic) return [];
+      const { data } = await supabasePublic
         .from("testimonials")
         .select("*")
         .order("created_at", { ascending: false })
@@ -48,20 +51,28 @@ export default async function Home() {
       return data || [];
     };
 
-    // Graceful, non-rejecting timeout (800ms): resolves null without throwing
-    const timeoutPromise = new Promise<null>((resolve) =>
-      setTimeout(() => resolve(null), 800)
-    );
+    const withTimeout = <T,>(promise: Promise<T>, ms: number, fallback: T): Promise<T> =>
+      new Promise<T>((resolve) => {
+        const timer = setTimeout(() => resolve(fallback), ms);
+        promise
+          .then((value) => {
+            clearTimeout(timer);
+            resolve(value);
+          })
+          .catch(() => {
+            clearTimeout(timer);
+            resolve(fallback);
+          });
+      });
 
-    const fetchPromise = Promise.all([
-      fetchArticles().catch(() => []),
-      fetchTestimonials().catch(() => []),
+    const [articlesRes, testimonialsRes] = await Promise.all([
+      withTimeout(fetchArticles(), 4000, { status: "timeout" as const, data: [] as any[] }),
+      withTimeout(fetchTestimonials(), 4000, [] as any[]),
     ]);
 
-    const result = await Promise.race([fetchPromise, timeoutPromise]);
-    if (result) {
-      [rawArticles, rawTestimonials] = result;
-    }
+    articlesFetchStatus = articlesRes.status;
+    rawArticles = articlesRes.data;
+    rawTestimonials = testimonialsRes;
   } catch {
     // Gracefully proceed with fallback content
   }
@@ -76,7 +87,14 @@ export default async function Home() {
     social_post_url: item.social_post_url || "",
   }));
 
-  const articles = dbArticles.length > 0 ? dbArticles : FALLBACK_BLOGS;
+  const articles =
+    dbArticles.length > 0
+      ? dbArticles
+      : articlesFetchStatus === "ok"
+      ? FALLBACK_BLOGS
+      : [];
+  const shouldFetchClientArticles =
+    articlesFetchStatus === "timeout" && dbArticles.length === 0;
 
   const fallbackTestimonials = [
     {
@@ -224,7 +242,10 @@ export default async function Home() {
           <h2 className="text-2xl md:text-3xl font-bold">Latest Articles</h2>
         </div>
 
-        <HomeArticles articles={articles} />
+        <HomeArticles
+          articles={articles}
+          shouldFetchClient={shouldFetchClientArticles}
+        />
       </section>
 
       {/* What Our Community Says (Testimonials + Leave Testimonial) */}

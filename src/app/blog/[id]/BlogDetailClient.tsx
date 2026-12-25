@@ -3,15 +3,15 @@
 import React, { useState, useEffect } from "react";
 import Link from "next/link";
 import { Calendar, ArrowLeft, ArrowRight, BookOpen } from "lucide-react";
-import { supabase } from "@/lib/supabase";
+import { supabasePublic } from "@/lib/supabase";
 import { SocialEmbed } from "@/ui/SocialEmbed";
-import { FALLBACK_BLOGS, FallbackBlogItem, formatBlogDate } from "@/constants/fallbackBlogs";
+import { FALLBACK_BLOGS, formatBlogDate } from "@/constants/fallbackBlogs";
+import { requestBlogScrollRestore } from "@/lib/blogScroll";
 
-interface BlogDetailClientProps {
-  id: string;
-}
+const UUID_REGEX =
+  /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
-interface BlogPost {
+export interface BlogPost {
   id: string;
   title: string;
   description: string;
@@ -20,40 +20,63 @@ interface BlogPost {
   date: string;
 }
 
-export default function BlogDetailClient({ id }: BlogDetailClientProps) {
-  const [blog, setBlog] = useState<BlogPost | null>(null);
-  const [relatedPosts, setRelatedPosts] = useState<BlogPost[]>([]);
-  const [loading, setLoading] = useState(true);
+interface BlogDetailClientProps {
+  id: string;
+  from?: string;
+  initialBlog?: BlogPost | null;
+  initialRelated?: BlogPost[];
+  serverResolved?: boolean;
+}
+
+export default function BlogDetailClient({
+  id,
+  from,
+  initialBlog = null,
+  initialRelated = [],
+  serverResolved = false,
+}: BlogDetailClientProps) {
+  const cameFromHome = from === "home";
+  const backSource = cameFromHome ? "home" : "blog";
+  const backHref = cameFromHome ? "/" : "/blog";
+  const backLabel = cameFromHome ? "Back to home" : "Back to all blogs";
+
+  const [blog, setBlog] = useState<BlogPost | null>(initialBlog);
+  const [relatedPosts, setRelatedPosts] = useState<BlogPost[]>(initialRelated);
+  const [loading, setLoading] = useState(!serverResolved);
 
   useEffect(() => {
+    if (serverResolved) return;
+
     let isMounted = true;
 
     async function loadPost() {
       setLoading(true);
       let foundItem: any = null;
 
-      // 1. First attempt: Query Supabase by primary key `id`
-      try {
-        if (supabase) {
-          const { data, error } = await supabase
-            .from("blogs")
-            .select("*")
-            .eq("id", id)
-            .maybeSingle();
+      // 1. First attempt: Query Supabase by primary key `id` (only when valid UUID)
+      if (UUID_REGEX.test(id)) {
+        try {
+          if (supabasePublic) {
+            const { data, error } = await supabasePublic
+              .from("blogs")
+              .select("*")
+              .eq("id", id)
+              .maybeSingle();
 
-          if (!error && data) {
-            foundItem = data;
+            if (!error && data) {
+              foundItem = data;
+            }
           }
+        } catch (err) {
+          console.warn("Could not query blog by id:", err);
         }
-      } catch (err) {
-        console.warn("Could not query blog by id:", err);
       }
 
       // 2. Second attempt: If not found by `id`, query by `_id` column
       if (!foundItem) {
         try {
-          if (supabase) {
-            const { data, error } = await supabase
+          if (supabasePublic) {
+            const { data, error } = await supabasePublic
               .from("blogs")
               .select("*")
               .eq("_id", id)
@@ -87,7 +110,7 @@ export default function BlogDetailClient({ id }: BlogDetailClientProps) {
           foundItem.title || foundItem.description || "Featured Artwork & Story";
 
         setBlog({
-          id: foundItem.id || foundItem._id || id,
+          id: String(foundItem.id || foundItem._id || id),
           title: resolvedTitle,
           description: foundItem.description || "",
           image: foundItem.image || foundItem.src || "",
@@ -98,23 +121,32 @@ export default function BlogDetailClient({ id }: BlogDetailClientProps) {
         // 4. Fetch related / other blogs
         try {
           let related: BlogPost[] = [];
-          if (supabase) {
-            const { data: relData } = await supabase
+          if (supabasePublic) {
+            const excludeId = String(foundItem.id || id);
+            let relQuery = supabasePublic
               .from("blogs")
               .select("*")
-              .neq("id", foundItem.id || id)
               .order("created_at", { ascending: false })
+              .order("id", { ascending: false })
               .limit(3);
 
+            if (UUID_REGEX.test(excludeId)) {
+              relQuery = relQuery.neq("id", excludeId);
+            }
+
+            const { data: relData } = await relQuery;
+
             if (relData && relData.length > 0) {
-              related = relData.map((item: any) => ({
-                id: item.id || item._id,
-                title: item.title || item.description || "Artwork Post",
-                description: item.description || "",
-                image: item.image || item.src || "",
-                social_post_url: item.social_post_url || "",
-                date: formatBlogDate(item.created_at || item.date),
-              }));
+              related = relData
+                .filter((item: any) => String(item.id || item._id) !== excludeId)
+                .map((item: any) => ({
+                  id: String(item.id || item._id),
+                  title: item.title || item.description || "Artwork Post",
+                  description: item.description || "",
+                  image: item.image || item.src || "",
+                  social_post_url: item.social_post_url || "",
+                  date: formatBlogDate(item.created_at || item.date),
+                }));
             }
           }
 
@@ -149,7 +181,7 @@ export default function BlogDetailClient({ id }: BlogDetailClientProps) {
     return () => {
       isMounted = false;
     };
-  }, [id]);
+  }, [id, serverResolved]);
 
   // Loading skeleton state
   if (loading) {
@@ -182,11 +214,13 @@ export default function BlogDetailClient({ id }: BlogDetailClientProps) {
           The blog article you are looking for does not exist or may have been removed.
         </p>
         <Link
-          href="/blog"
+          href={backHref}
+          scroll={false}
+          onClick={() => requestBlogScrollRestore(backSource)}
           className="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-gray-900 text-white text-sm font-medium hover:bg-black transition-colors shadow-sm"
         >
           <ArrowLeft className="w-4 h-4" />
-          <span>Back to All Blogs</span>
+          <span>{cameFromHome ? "Back to Home" : "Back to All Blogs"}</span>
         </Link>
       </div>
     );
@@ -197,11 +231,13 @@ export default function BlogDetailClient({ id }: BlogDetailClientProps) {
       {/* Top Navigation */}
       <div className="mb-8">
         <Link
-          href="/blog"
+          href={backHref}
+          scroll={false}
+          onClick={() => requestBlogScrollRestore(backSource)}
           className="inline-flex items-center gap-2 text-sm font-medium text-gray-500 hover:text-gray-900 transition-colors group"
         >
           <ArrowLeft className="w-4 h-4 transition-transform group-hover:-translate-x-1" />
-          <span>Back to all blogs</span>
+          <span>{backLabel}</span>
         </Link>
       </div>
 
@@ -278,7 +314,7 @@ export default function BlogDetailClient({ id }: BlogDetailClientProps) {
             {relatedPosts.map((related) => (
               <Link
                 key={related.id}
-                href={`/blog/${related.id}`}
+                href={`/blog/${encodeURIComponent(String(related.id))}`}
                 className="group flex flex-col cursor-pointer"
               >
                 <div className="aspect-[16/10] sm:aspect-square w-full rounded-2xl overflow-hidden bg-gray-100 shadow-xs mb-3 group-hover:shadow-md transition-shadow">

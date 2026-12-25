@@ -23,7 +23,7 @@ export const Footer = () => {
             </div>
             <p className="text-gray-600 mb-4">
               Discover the beauty of pencil art through our blog, tutorials, and
-              shop.
+              gallery.
             </p>
             <div className="flex flex-col items-center md:items-start">
               <NewsletterForm />
@@ -59,7 +59,7 @@ export const Footer = () => {
                 <Link href="/blog">Blog</Link>
               </li>
               <li>
-                <Link href="/shop">Shop</Link>
+                <Link href="/gallery">Gallery</Link>
               </li>
               <li>
                 <Link href="/contact">Contact</Link>
@@ -78,9 +78,6 @@ export const Footer = () => {
                 <Link href="/artist-spotlights">Artist Spotlights</Link>
               </li>
               <li>
-                <Link href="/art-supplies">Art Supplies Guide</Link>
-              </li>
-              <li>
                 <Link href="/faq">FAQs</Link>
               </li>
             </ul>
@@ -95,12 +92,6 @@ export const Footer = () => {
               </li>
               <li>
                 <Link href="/terms-of-service">Terms of Service</Link>
-              </li>
-              <li>
-                <Link href="/shipping-policy">Shipping Policy</Link>
-              </li>
-              <li>
-                <Link href="/return-policy">Return Policy</Link>
               </li>
             </ul>
             <div>

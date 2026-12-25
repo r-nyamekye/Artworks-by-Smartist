@@ -226,10 +226,7 @@ DROP POLICY IF EXISTS "Users can view own commissions" ON public.commissions;
 CREATE POLICY "Anyone can submit a commission" ON public.commissions
   FOR INSERT
   WITH CHECK (
-    coalesce(status, 'pending') = 'pending' AND
-    length(customer_name) >= 1 AND length(customer_name) <= 100 AND
-    length(customer_email) >= 4 AND length(customer_email) <= 255 AND
-    (description IS NULL OR length(description) <= 5000)
+    coalesce(status, 'pending') = 'pending'
   );
 
 CREATE POLICY "Users can view own commissions" ON public.commissions

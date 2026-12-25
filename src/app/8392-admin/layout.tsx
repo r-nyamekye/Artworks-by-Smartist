@@ -3,7 +3,7 @@ import { useState, useEffect } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { supabase } from "@/lib/supabase";
-import { LayoutDashboard, Image as ImageIcon, FileText, Video, Users, FileEdit, LogOut, ChevronLeft, ChevronRight, MessageSquare, ShoppingBag, Quote, Globe } from "lucide-react";
+import { LayoutDashboard, Image as ImageIcon, FileText, Video, Users, FileEdit, LogOut, ChevronLeft, ChevronRight, MessageSquare, Quote, Globe } from "lucide-react";
 import toast from "react-hot-toast";
 import { useConfirm } from "@/context/ConfirmContext";
 
@@ -17,14 +17,12 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
 
   const [pendingCommissions, setPendingCommissions] = useState(0);
   const [unreadMessages, setUnreadMessages] = useState(0);
-  const [pendingOrders, setPendingOrders] = useState(0);
 
   useEffect(() => {
     // Only fetch if not on login page
     if (pathname !== "/8392-admin/login") {
       fetchPendingCount();
       fetchUnreadMessagesCount();
-      fetchPendingOrdersCount();
     }
   }, [pathname]);
 
@@ -49,14 +47,6 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
     if (count !== null) setUnreadMessages(count);
   };
 
-  const fetchPendingOrdersCount = async () => {
-    const { count } = await supabase
-      .from("orders")
-      .select("*", { count: "exact", head: true })
-      .eq("status", "pending");
-    if (count !== null) setPendingOrders(count);
-  };
-
   const handleLogout = async () => {
     if (await confirm({ title: "Logout", message: "Are you sure you want to log out?", confirmText: "Logout", destructive: true })) {
       await supabase.auth.signOut();
@@ -68,7 +58,6 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
 
   const navItems = [
     { name: "Dashboard", href: "/8392-admin", icon: LayoutDashboard },
-    { name: "Orders", href: "/8392-admin/orders", icon: ShoppingBag, badge: pendingOrders },
     { name: "Artworks", href: "/8392-admin/artworks", icon: ImageIcon },
     { name: "Blogs", href: "/8392-admin/blogs", icon: FileText },
     { name: "Tutorials", href: "/8392-admin/tutorials", icon: Video },

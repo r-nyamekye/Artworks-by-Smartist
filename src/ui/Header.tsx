@@ -1,10 +1,8 @@
 "use client";
 import React, { useState, useEffect, useRef } from "react";
 import Link from "next/link";
-import { Menu /*, ShoppingCart, User as UserIcon, LogOut */ } from "lucide-react";
+import { Menu } from "lucide-react";
 import { Sidebar } from "./Sidebar";
-import { IoLogoInstagram, IoLogoWhatsapp, IoMailSharp } from "react-icons/io5";
-import { SiTiktok } from "react-icons/si";
 
 interface HeaderProps {
   className?: string;
@@ -17,11 +15,6 @@ export const Header: React.FC<HeaderProps> = ({ className = "" }) => {
   const lastScrollY = useRef(0);
   const headerRef = useRef<HTMLElement>(null);
   const currentTranslateY = useRef(0);
-
-  // Shop/cart disabled — re-enable when store goes live
-  // const { itemCount } = require("@/context/CartContext").useCart();
-  // Auth is disabled for visitors — admin login is at /8392-admin/login
-  // const { user, signOut } = require("@/context/AuthContext").useAuth();
 
   const handleThemeToggle = () =>
     setTheme((prev) => (prev === "light" ? "dark" : "light"));
@@ -56,7 +49,6 @@ export const Header: React.FC<HeaderProps> = ({ className = "" }) => {
     { href: "/about", label: "About" },
     { href: "/blog", label: "Blog" },
     { href: "/gallery", label: "Gallery" },
-    { href: "/shop", label: "Shop" },
     { href: "/contact", label: "Contact" }
   ];
 
@@ -96,20 +88,8 @@ export const Header: React.FC<HeaderProps> = ({ className = "" }) => {
             ))}
           </nav>
 
-          {/* Mobile Right-side Icons & Menu */}
+          {/* Mobile Menu Button */}
           <div className="flex gap-4 md:hidden items-center ml-auto">
-            {/* Cart Icon Mobile — disabled until shop goes live
-            <Link href="/checkout" className="relative text-gray-600 hover:text-gray-900 transition mt-1">
-              <ShoppingCart className="w-5 h-5" />
-              {itemCount > 0 && (
-                <span className="absolute -top-2 -right-2 bg-red-500 text-white text-[10px] font-bold w-4 h-4 rounded-full flex items-center justify-center">
-                  {itemCount}
-                </span>
-              )}
-            </Link>
-            */}
-
-            {/* Profile/Sidebar Button */}
             <button
               className="flex items-center gap-2 p-1 rounded-lg hover:bg-gray-100 transition duration-300"
               onClick={() => setShowSidebar(true)}
@@ -117,48 +97,6 @@ export const Header: React.FC<HeaderProps> = ({ className = "" }) => {
             >
               <Menu className="h-6 w-6 text-gray-600" />
             </button>
-          </div>
-
-          {/* Desktop Right-side Icons */}
-          <div className="hidden md:flex items-center space-x-4">
-            {/* Cart Icon Desktop — disabled until shop goes live
-            <Link href="/checkout" className="relative text-gray-700 hover:text-gray-900 transition">
-              <ShoppingCart className="w-5 h-5" />
-              {itemCount > 0 && (
-                <span className="absolute -top-2 -right-2 bg-red-500 text-white text-[10px] font-bold w-4 h-4 rounded-full flex items-center justify-center">
-                  {itemCount}
-                </span>
-              )}
-            </Link>
-            */}
-
-
-            {/* Auth Icon Desktop — disabled; visitors do not log in.
-                Admin login is at /8392-admin/login (separate flow).
-                To re-enable: uncomment below and restore useAuth() + UserIcon imports.
-
-                {user ? (
-                  <div className="relative group ml-2 mt-1">
-                    <button className="text-gray-700 hover:text-gray-900 transition flex items-center" aria-label="User menu">
-                      <UserIcon className="w-5 h-5" />
-                    </button>
-                    <div className="absolute right-0 mt-0 w-48 bg-white border border-gray-100 rounded-xl shadow-lg opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-300 transform origin-top-right pt-2">
-                      <div className="py-2 bg-white rounded-xl shadow-sm border border-gray-100">
-                        <Link href="/profile" className="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-50">Profile Settings</Link>
-                        {user.app_metadata?.role === "admin" && (
-                          <Link href="/8392-admin" className="block px-4 py-2 text-sm text-blue-600 hover:bg-blue-50 font-medium">Admin Dashboard</Link>
-                        )}
-                        <button onClick={() => signOut()} className="block w-full text-left px-4 py-2 text-sm text-red-600 hover:bg-red-50">Sign Out</button>
-                      </div>
-                    </div>
-                  </div>
-                ) : (
-                  <Link href="/auth" className="text-gray-700 hover:text-gray-900 transition ml-2 mt-1" title="Sign In">
-                    <UserIcon className="w-5 h-5" />
-                  </Link>
-                )}
-            */}
-
           </div>
         </div>
       </header>

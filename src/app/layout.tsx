@@ -5,8 +5,6 @@ import { ClientHeader, ClientFooter } from "@/ui/ClientLayoutComponents";
 import { SocialSidebar } from "@/ui/SocialSidebar";
 import { ClientMainWrapper } from "@/ui/ClientMainWrapper";
 import { Toaster } from "react-hot-toast";
-import { CartProvider } from "@/context/CartContext";
-import { AuthProvider } from "@/context/AuthContext";
 import { ConfirmProvider } from "@/context/ConfirmContext";
 
 import { cn } from "@/lib/utils";
@@ -58,17 +56,13 @@ export default function RootLayout({
   return (
     <html lang="en" className={cn("antialiased", mulish.variable, "font-sans")} suppressHydrationWarning>
       <body className="min-h-screen flex flex-col text-sm md:text-base">
-        <AuthProvider>
-          <CartProvider>
-            <ConfirmProvider>
-              <ClientHeader />
-              <SocialSidebar />
-              <ClientMainWrapper>{children}</ClientMainWrapper>
-              <ClientFooter />
-              <Toaster position="bottom-right" />
-            </ConfirmProvider>
-          </CartProvider>
-        </AuthProvider>
+        <ConfirmProvider>
+          <ClientHeader />
+          <SocialSidebar />
+          <ClientMainWrapper>{children}</ClientMainWrapper>
+          <ClientFooter />
+          <Toaster position="bottom-right" />
+        </ConfirmProvider>
       </body>
     </html>
   );
