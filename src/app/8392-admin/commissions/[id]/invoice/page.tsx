@@ -25,14 +25,6 @@ export default function InvoiceGeneratorPage({ params }: { params: Promise<{ id:
   const [invoiceNotes, setInvoiceNotes] = useState("Payment can be made via MTN Mobile Money or Vodafone Cash to the merchant ID above.");
   const [savedMomo, setSavedMomo] = useState<string | null>(null);
 
-  useEffect(() => {
-    const saved = localStorage.getItem("savedMomoDetails");
-    if (saved) {
-      setSavedMomo(saved);
-    }
-    fetchCommission();
-  }, [resolvedParams.id]);
-
   async function fetchCommission() {
     const { data, error } = await supabase.from("commissions").select("*").eq("id", resolvedParams.id).single();
     if (error) {
@@ -45,6 +37,14 @@ export default function InvoiceGeneratorPage({ params }: { params: Promise<{ id:
     }
     setLoading(false);
   }
+
+  useEffect(() => {
+    const saved = localStorage.getItem("savedMomoDetails");
+    if (saved) {
+      setSavedMomo(saved);
+    }
+    fetchCommission();
+  }, [resolvedParams.id]);
 
   const generatePDFBlob = async () => {
     if (!commission) return null;

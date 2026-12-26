@@ -18,19 +18,6 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
   const [pendingCommissions, setPendingCommissions] = useState(0);
   const [unreadMessages, setUnreadMessages] = useState(0);
 
-  useEffect(() => {
-    // Only fetch if not on login page
-    if (pathname !== "/8392-admin/login") {
-      fetchPendingCount();
-      fetchUnreadMessagesCount();
-    }
-  }, [pathname]);
-
-  // Close mobile menu on route change
-  useEffect(() => {
-    setIsMobileMenuOpen(false);
-  }, [pathname]);
-
   const fetchPendingCount = async () => {
     const { count } = await supabase
       .from("commissions")
@@ -46,6 +33,19 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
       .eq("status", "unread");
     if (count !== null) setUnreadMessages(count);
   };
+
+  useEffect(() => {
+    // Only fetch if not on login page
+    if (pathname !== "/8392-admin/login") {
+      fetchPendingCount();
+      fetchUnreadMessagesCount();
+    }
+  }, [pathname]);
+
+  // Close mobile menu on route change
+  useEffect(() => {
+    setIsMobileMenuOpen(false);
+  }, [pathname]);
 
   const handleLogout = async () => {
     if (await confirm({ title: "Logout", message: "Are you sure you want to log out?", confirmText: "Logout", destructive: true })) {

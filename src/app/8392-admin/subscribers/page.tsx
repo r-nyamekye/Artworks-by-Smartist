@@ -10,10 +10,6 @@ export default function SubscribersManager() {
   const [subscribers, setSubscribers] = useState<SubscriberRow[]>([]);
   const [loading, setLoading] = useState(true);
 
-  useEffect(() => {
-    fetchSubscribers();
-  }, []);
-
   async function fetchSubscribers() {
     setLoading(true);
     const { data, error } = await supabase.from("newsletter_subscribers").select("*").order("created_at", { ascending: false });
@@ -24,6 +20,10 @@ export default function SubscribersManager() {
     }
     setLoading(false);
   }
+
+  useEffect(() => {
+    fetchSubscribers();
+  }, []);
 
   const handleDelete = async (id: string) => {
     if (!confirm("Are you sure you want to remove this subscriber?")) return;

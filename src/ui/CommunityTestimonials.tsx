@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useEffect, useRef } from "react";
+import React, { useState, useEffect } from "react";
 import Autoplay from "embla-carousel-autoplay";
 import {
   Carousel,
@@ -59,7 +59,7 @@ export const CommunityTestimonials: React.FC<CommunityTestimonialsProps> = ({
   const [canScrollPrev, setCanScrollPrev] = useState(true);
   const [canScrollNext, setCanScrollNext] = useState(true);
 
-  const autoplayPlugin = useRef(
+  const [autoplayPlugin] = useState(() =>
     Autoplay({ delay: 5000, stopOnInteraction: true })
   );
 
@@ -226,10 +226,10 @@ export const CommunityTestimonials: React.FC<CommunityTestimonialsProps> = ({
             opts={{
               align: "start",
             }}
-            plugins={[autoplayPlugin.current]}
+            plugins={[autoplayPlugin]}
             className="w-full"
-            onMouseEnter={autoplayPlugin.current.stop}
-            onMouseLeave={autoplayPlugin.current.reset}
+            onMouseEnter={() => autoplayPlugin.stop()}
+            onMouseLeave={() => autoplayPlugin.reset()}
           >
             <CarouselContent className="-ml-4 md:-ml-6 py-2">
               {testimonials.map((t, idx) => {

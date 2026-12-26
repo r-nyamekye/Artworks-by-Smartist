@@ -29,7 +29,7 @@ const ImageSlider = () => {
   const [api, setApi] = React.useState<CarouselApi>();
   const [current, setCurrent] = React.useState(0);
 
-  const plugin = React.useRef(
+  const [plugin] = React.useState(() =>
     Autoplay({ delay: 5000, stopOnInteraction: true })
   );
 
@@ -50,10 +50,10 @@ const ImageSlider = () => {
     <div className="relative w-[90vw] md:w-full h-full rounded-lg overflow-hidden group">
       <Carousel
         setApi={setApi}
-        plugins={[plugin.current]}
+        plugins={[plugin]}
         className="w-full h-full"
-        onMouseEnter={plugin.current.stop}
-        onMouseLeave={plugin.current.reset}
+        onMouseEnter={() => plugin.stop()}
+        onMouseLeave={() => plugin.reset()}
       >
         <CarouselContent className="h-full ml-0">
           {sliderImages.map((slide) => (

@@ -39,10 +39,6 @@ export default function AdminTestimonials() {
   const [urlInput, setUrlInput] = useState("");
   const [savingUrl, setSavingUrl] = useState(false);
 
-  useEffect(() => {
-    fetchTestimonials();
-  }, []);
-
   const fetchTestimonials = async () => {
     setLoading(true);
     const { data, error } = await supabase
@@ -67,6 +63,10 @@ export default function AdminTestimonials() {
     }
     setLoading(false);
   };
+
+  useEffect(() => {
+    fetchTestimonials();
+  }, []);
 
   const handleUpdateStatus = async (id: string, newStatus: "approved" | "pending") => {
     const isApproved = newStatus === "approved";
