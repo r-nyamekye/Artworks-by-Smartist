@@ -26,44 +26,6 @@ const TURNSTILE_SCRIPT_ID = "cloudflare-turnstile-script";
 const TURNSTILE_SCRIPT_SRC =
   "https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit";
 
-export const isTurnstileConfigured = Boolean(
-  process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY
-);
-
-export async function verifyTurnstileToken(token: string): Promise<{
-  ok: boolean;
-  error?: string;
-}> {
-  if (!isTurnstileConfigured && process.env.NODE_ENV !== "production") {
-    console.warn(
-      "[turnstile] NEXT_PUBLIC_TURNSTILE_SITE_KEY is not set; skipping client verification in development."
-    );
-  } else if (isTurnstileConfigured && !token) {
-    return { ok: false, error: "Please complete the verification check." };
-  }
-
-  try {
-    const res = await fetch("/api/verify-turnstile", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ token }),
-    });
-    const data = (await res.json()) as { success?: boolean; error?: string };
-    if (!res.ok || !data.success) {
-      return {
-        ok: false,
-        error: data.error || "Verification failed. Please try again.",
-      };
-    }
-    return { ok: true };
-  } catch {
-    return {
-      ok: false,
-      error: "Could not complete verification. Please try again.",
-    };
-  }
-}
-
 interface TurnstileWidgetProps {
   onVerify: (token: string) => void;
   onExpire?: () => void;

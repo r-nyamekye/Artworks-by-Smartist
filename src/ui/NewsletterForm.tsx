@@ -1,8 +1,7 @@
 "use client";
 import { useState, useEffect } from "react";
-import { supabase } from "@/lib/supabase";
 import toast from "react-hot-toast";
-import { TurnstileWidget, verifyTurnstileToken } from "@/ui/TurnstileWidget";
+import { TurnstileWidget } from "@/ui/TurnstileWidget";
 
 export const NewsletterForm = () => {
   const [email, setEmail] = useState("");
@@ -15,7 +14,6 @@ export const NewsletterForm = () => {
   const [isJustSubscribed, setIsJustSubscribed] = useState(false);
 
   useEffect(() => {
-    // Check if the user has already subscribed during this session or previous sessions
     if (localStorage.getItem("newsletter_subscribed") === "true") {
       setIsSubscribed(true);
     }
@@ -25,7 +23,6 @@ export const NewsletterForm = () => {
   const handleSubscribe = async (e: React.FormEvent) => {
     e.preventDefault();
     if (website) {
-      // Honeypot caught bot submission
       toast.success("Thanks for subscribing!");
       setEmail("");
       setWebsite("");
@@ -33,7 +30,7 @@ export const NewsletterForm = () => {
     }
 
     const trimmedEmail = email.trim();
-    if (!trimmedEmail || trimmedEmail.length < 4 || trimmedEmail.length > 255) {
+    if (!trimmedEmail || trimmedEmail.length < 3 || trimmedEmail.length > 320) {
       toast.error("Please enter a valid email address.");
       return;
     }
@@ -41,66 +38,50 @@ export const NewsletterForm = () => {
     setStatus("loading");
 
     try {
-      const verification = await verifyTurnstileToken(turnstileToken);
-      if (!verification.ok) {
-        toast.error(verification.error || "Please complete the verification check.");
+      const res = await fetch("/api/newsletter", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          email: trimmedEmail,
+          website,
+          turnstileToken,
+        }),
+      });
+      const result = (await res.json()) as { success?: boolean; error?: string };
+
+      if (!res.ok || !result.success) {
+        toast.error(result.error || "Something went wrong. Please try again.");
         setTurnstileToken("");
         setTurnstileReset((prev) => prev + 1);
         setStatus("error");
         return;
       }
 
-      // Check if email already exists as requested by user
-      const { data: existingSubscriber } = await supabase
-        .from("newsletter_subscribers")
-        .select("id")
-        .eq("email", trimmedEmail)
-        .single();
+      toast.success("Thanks for subscribing!");
+      setStatus("success");
+      setEmail("");
+      setTurnstileToken("");
+      setTurnstileReset((prev) => prev + 1);
 
-      if (existingSubscriber) {
-        toast.error("This email is already subscribed!");
-        setStatus("error");
-        return;
-      }
-
-      const { error: insertError } = await supabase
-        .from("newsletter_subscribers")
-        .insert([{ email: trimmedEmail }]);
-
-      if (insertError) {
-        if (insertError.code === "23505") {
-          toast.error("This email is already subscribed!");
-        } else {
-          toast.error("Something went wrong. Please try again.");
-        }
-        setStatus("error");
-      } else {
-        toast.success("Thanks for subscribing!");
-        setStatus("success");
-        setEmail("");
-        setTurnstileToken("");
-        setTurnstileReset((prev) => prev + 1);
-
-        // Save to local storage
-        localStorage.setItem("newsletter_subscribed", "true");
-        // Animate out by setting these flags
-        setIsJustSubscribed(true);
-        setIsSubscribed(true);
-      }
-    } catch (err) {
+      localStorage.setItem("newsletter_subscribed", "true");
+      setIsJustSubscribed(true);
+      setIsSubscribed(true);
+    } catch {
       toast.error("An unexpected error occurred.");
+      setTurnstileToken("");
+      setTurnstileReset((prev) => prev + 1);
       setStatus("error");
     }
   };
 
-  if (!initialCheckDone) return null; // Avoid hydration flicker
-  // If they were already subscribed from a previous session, just return null
+  if (!initialCheckDone) return null;
   if (isSubscribed && !isJustSubscribed) return null;
 
   return (
     <div
-      className={`flex flex-col items-center md:items-start w-full max-w-sm transition-all duration-700 ease-in-out overflow-hidden ${isSubscribed ? "max-h-0 opacity-0 mt-0" : "max-h-40 opacity-100 mt-4"
-        }`}
+      className={`flex flex-col items-center md:items-start w-full max-w-sm transition-all duration-700 ease-in-out overflow-hidden ${
+        isSubscribed ? "max-h-0 opacity-0 mt-0" : "max-h-40 opacity-100 mt-4"
+      }`}
     >
       <form onSubmit={handleSubscribe} className="w-full flex flex-col gap-2">
         {/* Honeypot field for bot spam prevention */}
@@ -120,7 +101,7 @@ export const NewsletterForm = () => {
           <input
             type="email"
             required
-            maxLength={255}
+            maxLength={320}
             placeholder="Enter your email"
             value={email}
             onChange={(e) => setEmail(e.target.value)}

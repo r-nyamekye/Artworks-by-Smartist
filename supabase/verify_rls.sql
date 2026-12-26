@@ -146,4 +146,28 @@ WHERE n.nspname = 'public'
   AND pr.proname = 'is_admin'
   AND pg_get_functiondef(pr.oid) ~* 'email'
 
+UNION ALL
+
+-- 5. Direct visitor INSERT policies must be removed (use server-side API routes instead)
+SELECT
+  p.schemaname,
+  p.tablename,
+  p.policyname,
+  p.cmd,
+  p.roles,
+  'Direct visitor inserts must be disabled (use the API routes)' AS issue,
+  p.qual,
+  p.with_check
+FROM pg_policies p
+WHERE p.permissive = 'PERMISSIVE'
+  AND p.schemaname = 'public'
+  AND p.tablename IN (
+    'contact_messages',
+    'newsletter_subscribers',
+    'testimonials',
+    'commissions'
+  )
+  AND p.cmd = 'INSERT'
+  AND p.roles && ARRAY['public', 'anon', 'authenticated']::name[]
+
 ORDER BY schemaname, tablename, policyname;

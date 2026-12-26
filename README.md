@@ -14,10 +14,10 @@ Copy `.env.example` to `.env.local` and fill in your values:
 
 - `NEXT_PUBLIC_SUPABASE_URL` — Supabase project URL
 - `NEXT_PUBLIC_SUPABASE_ANON_KEY` — Supabase anon/public key
-- `SUPABASE_SERVICE_ROLE_KEY` — server-only service role key (never expose to the browser)
+- `SUPABASE_SERVICE_ROLE_KEY` — **required**, server-only service role key used by the form API routes (`src/app/api/*`); never expose to the browser or prefix with `NEXT_PUBLIC_`
 - `NEXT_PUBLIC_SITE_URL` — canonical public site URL (used in metadata and sitemap)
 - `NEXT_PUBLIC_EMAILJS_SERVICE_ID`, `NEXT_PUBLIC_EMAILJS_TEMPLATE_ID`, `NEXT_PUBLIC_EMAILJS_PUBLIC_KEY` — EmailJS credentials for the contact form
-- `NEXT_PUBLIC_TURNSTILE_SITE_KEY`, `TURNSTILE_SECRET_KEY` — Cloudflare Turnstile keys for spam protection on public forms (optional in development)
+- `NEXT_PUBLIC_TURNSTILE_SITE_KEY`, `TURNSTILE_SECRET_KEY` — Cloudflare Turnstile keys (**required in production**, otherwise public form API routes return HTTP `503`; skipped with a console warning in development)
 
 Never commit `.env.local` or real keys.
 

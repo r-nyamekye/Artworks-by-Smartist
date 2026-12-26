@@ -1,10 +1,9 @@
 "use client";
 
 import React, { useState } from "react";
-import { supabase } from "@/lib/supabase";
 import toast from "react-hot-toast";
 import { X, Send, Sparkles, MessageSquare } from "lucide-react";
-import { TurnstileWidget, verifyTurnstileToken } from "@/ui/TurnstileWidget";
+import { TurnstileWidget } from "@/ui/TurnstileWidget";
 import { getErrorMessage } from "@/lib/types";
 
 export interface SubmittedTestimonial {
@@ -61,68 +60,61 @@ export const LeaveTestimonial: React.FC<LeaveTestimonialProps> = ({
 
     setLoading(true);
 
-    const clientGeneratedId =
-      typeof crypto !== "undefined" && typeof crypto.randomUUID === "function"
-        ? crypto.randomUUID()
-        : `t_${Date.now()}_${Math.random().toString(36).substring(2, 9)}`;
-
-    const newTestimonialData = {
-      id: clientGeneratedId,
-      name: formData.name.trim(),
-      author_name: formData.name.trim(),
-      role: formData.role.trim() || null,
-      text: formData.text.trim(),
-      content: formData.text.trim(),
-      social_post_url: formData.social_post_url.trim() || null,
-      status: "pending" as const,
-      approved: false as const,
-      created_at: new Date().toISOString(),
-    };
-
     try {
-      const verification = await verifyTurnstileToken(turnstileToken);
-      if (!verification.ok) {
-        toast.error(verification.error || "Please complete the verification check.");
+      const res = await fetch("/api/testimonials", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          name: formData.name.trim(),
+          role: formData.role.trim(),
+          text: formData.text.trim(),
+          social_post_url: formData.social_post_url.trim(),
+          website: formData.website,
+          turnstileToken,
+        }),
+      });
+
+      const result = (await res.json()) as {
+        success?: boolean;
+        error?: string;
+        testimonial?: SubmittedTestimonial;
+      };
+
+      if (!res.ok || !result.success) {
+        toast.error(
+          result.error || "Failed to submit testimonial. Please try again."
+        );
         setTurnstileToken("");
         setTurnstileReset((prev) => prev + 1);
         setLoading(false);
         return;
       }
 
-      // Attempt to save to Supabase
-      if (supabase) {
-        // Do not chain .select() here because unapproved/pending testimonials
-        // are restricted from public SELECT by RLS until admin approval
-        const { error } = await supabase
-          .from("testimonials")
-          .insert([newTestimonialData]);
-
-        if (error) {
-          throw error;
-        }
-      }
-
-      // Success toast
       toast.success(
         "Testimonial submitted successfully! It is now pending admin approval."
       );
 
-      // Notify parent component to display it immediately with gray text
-      if (onTestimonialSubmitted) {
-        onTestimonialSubmitted(newTestimonialData);
+      if (onTestimonialSubmitted && result.testimonial) {
+        onTestimonialSubmitted(result.testimonial);
       }
 
-      // Close modal and reset form
       setIsOpen(false);
-      setFormData({ name: "", role: "", text: "", social_post_url: "", website: "" });
+      setFormData({
+        name: "",
+        role: "",
+        text: "",
+        social_post_url: "",
+        website: "",
+      });
       setTurnstileToken("");
       setTurnstileReset((prev) => prev + 1);
     } catch (err: unknown) {
       console.error("Testimonial submission failed:", err);
-      // Failure toast
       toast.error(
         getErrorMessage(err, "Failed to submit testimonial. Please try again.")
       );
+      setTurnstileToken("");
+      setTurnstileReset((prev) => prev + 1);
     } finally {
       setLoading(false);
     }
@@ -190,6 +182,7 @@ export const LeaveTestimonial: React.FC<LeaveTestimonialProps> = ({
                 <input
                   required
                   type="text"
+                  maxLength={200}
                   value={formData.name}
                   onChange={(e) =>
                     setFormData({ ...formData, name: e.target.value })
@@ -205,6 +198,7 @@ export const LeaveTestimonial: React.FC<LeaveTestimonialProps> = ({
                 </label>
                 <input
                   type="text"
+                  maxLength={200}
                   value={formData.role}
                   onChange={(e) =>
                     setFormData({ ...formData, role: e.target.value })
@@ -221,6 +215,7 @@ export const LeaveTestimonial: React.FC<LeaveTestimonialProps> = ({
                 <textarea
                   required
                   rows={4}
+                  maxLength={2000}
                   value={formData.text}
                   onChange={(e) =>
                     setFormData({ ...formData, text: e.target.value })
@@ -236,6 +231,7 @@ export const LeaveTestimonial: React.FC<LeaveTestimonialProps> = ({
                 </label>
                 <input
                   type="url"
+                  maxLength={500}
                   value={formData.social_post_url}
                   onChange={(e) =>
                     setFormData({
