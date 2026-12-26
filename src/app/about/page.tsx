@@ -55,7 +55,7 @@ export default async function About() {
                 History
               </h2>
               {aboutData?.content ? (
-                <div 
+                <div
                   className="text-gray-600 mb-6 space-y-4 whitespace-pre-wrap"
                   dangerouslySetInnerHTML={{ __html: sanitize(aboutData.content) }}
                 />

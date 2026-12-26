@@ -198,17 +198,15 @@ export default function AdminTestimonials() {
       <div className="flex flex-wrap items-center gap-2">
         <button
           onClick={() => setFilter("all")}
-          className={`inline-flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-medium transition-all ${
-            filter === "all"
+          className={`inline-flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-medium transition-all ${filter === "all"
               ? "bg-gray-900 text-white shadow-sm"
               : "bg-white border border-gray-200 text-gray-700 hover:bg-gray-50"
-          }`}
+            }`}
         >
           <span>All Testimonials</span>
           <span
-            className={`text-xs px-2 py-0.5 rounded-full ${
-              filter === "all" ? "bg-white/20 text-white" : "bg-gray-100 text-gray-600"
-            }`}
+            className={`text-xs px-2 py-0.5 rounded-full ${filter === "all" ? "bg-white/20 text-white" : "bg-gray-100 text-gray-600"
+              }`}
           >
             {testimonials.length}
           </span>
@@ -216,22 +214,20 @@ export default function AdminTestimonials() {
 
         <button
           onClick={() => setFilter("pending")}
-          className={`inline-flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-medium transition-all ${
-            filter === "pending"
+          className={`inline-flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-medium transition-all ${filter === "pending"
               ? "bg-amber-600 text-white shadow-sm"
               : "bg-white border border-gray-200 text-gray-700 hover:bg-gray-50"
-          }`}
+            }`}
         >
           <Clock className="w-3.5 h-3.5" />
           <span>Pending Approval</span>
           <span
-            className={`text-xs px-2 py-0.5 rounded-full ${
-              filter === "pending"
+            className={`text-xs px-2 py-0.5 rounded-full ${filter === "pending"
                 ? "bg-white/20 text-white"
                 : pendingCount > 0
-                ? "bg-amber-100 text-amber-800 font-semibold"
-                : "bg-gray-100 text-gray-600"
-            }`}
+                  ? "bg-amber-100 text-amber-800 font-semibold"
+                  : "bg-gray-100 text-gray-600"
+              }`}
           >
             {pendingCount}
           </span>
@@ -239,18 +235,16 @@ export default function AdminTestimonials() {
 
         <button
           onClick={() => setFilter("approved")}
-          className={`inline-flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-medium transition-all ${
-            filter === "approved"
+          className={`inline-flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-medium transition-all ${filter === "approved"
               ? "bg-emerald-600 text-white shadow-sm"
               : "bg-white border border-gray-200 text-gray-700 hover:bg-gray-50"
-          }`}
+            }`}
         >
           <CheckCircle2 className="w-3.5 h-3.5" />
           <span>Approved</span>
           <span
-            className={`text-xs px-2 py-0.5 rounded-full ${
-              filter === "approved" ? "bg-white/20 text-white" : "bg-gray-100 text-gray-600"
-            }`}
+            className={`text-xs px-2 py-0.5 rounded-full ${filter === "approved" ? "bg-white/20 text-white" : "bg-gray-100 text-gray-600"
+              }`}
           >
             {approvedCount}
           </span>
@@ -317,8 +311,8 @@ export default function AdminTestimonials() {
               {filter === "pending"
                 ? "There are currently no reviews awaiting approval."
                 : filter === "approved"
-                ? "No approved testimonials yet."
-                : "No community testimonials in the database."}
+                  ? "No approved testimonials yet."
+                  : "No community testimonials in the database."}
             </p>
           </div>
         ) : (
@@ -355,9 +349,8 @@ export default function AdminTestimonials() {
                     return (
                       <tr
                         key={testimonial.id}
-                        className={`hover:bg-gray-50/80 transition-colors ${
-                          isPending ? "bg-amber-50/30" : ""
-                        }`}
+                        className={`hover:bg-gray-50/80 transition-colors ${isPending ? "bg-amber-50/30" : ""
+                          }`}
                       >
                         <td className="px-6 py-4">
                           <div className="font-semibold text-sm text-gray-900">
@@ -370,9 +363,8 @@ export default function AdminTestimonials() {
 
                         <td className="px-6 py-4 max-w-sm">
                           <p
-                            className={`text-sm line-clamp-3 ${
-                              isPending ? "text-gray-500 italic" : "text-gray-800"
-                            }`}
+                            className={`text-sm line-clamp-3 ${isPending ? "text-gray-500 italic" : "text-gray-800"
+                              }`}
                             title={testimonial.text}
                           >
                             &ldquo;{testimonial.text}&rdquo;
@@ -470,9 +462,8 @@ export default function AdminTestimonials() {
                 return (
                   <div
                     key={testimonial.id}
-                    className={`p-4 space-y-3 ${
-                      isPending ? "bg-amber-50/30" : "bg-white"
-                    }`}
+                    className={`p-4 space-y-3 ${isPending ? "bg-amber-50/30" : "bg-white"
+                      }`}
                   >
                     <div className="flex items-start justify-between gap-2">
                       <div>
@@ -498,9 +489,8 @@ export default function AdminTestimonials() {
                     </div>
 
                     <p
-                      className={`text-sm ${
-                        isPending ? "text-gray-500 italic" : "text-gray-700"
-                      }`}
+                      className={`text-sm ${isPending ? "text-gray-500 italic" : "text-gray-700"
+                        }`}
                     >
                       &ldquo;{testimonial.text}&rdquo;
                     </p>

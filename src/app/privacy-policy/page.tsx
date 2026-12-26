@@ -19,9 +19,9 @@ export default async function PrivacyPolicy() {
       <h1 className="text-3xl md:text-5xl font-bold mb-8 text-center text-gray-900">
         {data?.title || "Privacy Policy"}
       </h1>
-      
+
       {data?.content ? (
-        <div 
+        <div
           className="prose prose-gray max-w-none text-gray-700 leading-relaxed text-base md:text-lg"
           dangerouslySetInnerHTML={{ __html: sanitize(data.content) }}
         />

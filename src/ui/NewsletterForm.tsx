@@ -80,7 +80,7 @@ export const NewsletterForm = () => {
         setEmail("");
         setTurnstileToken("");
         setTurnstileReset((prev) => prev + 1);
-        
+
         // Save to local storage
         localStorage.setItem("newsletter_subscribed", "true");
         // Animate out by setting these flags
@@ -98,10 +98,9 @@ export const NewsletterForm = () => {
   if (isSubscribed && !isJustSubscribed) return null;
 
   return (
-    <div 
-      className={`flex flex-col items-center md:items-start w-full max-w-sm transition-all duration-700 ease-in-out overflow-hidden ${
-        isSubscribed ? "max-h-0 opacity-0 mt-0" : "max-h-40 opacity-100 mt-4"
-      }`}
+    <div
+      className={`flex flex-col items-center md:items-start w-full max-w-sm transition-all duration-700 ease-in-out overflow-hidden ${isSubscribed ? "max-h-0 opacity-0 mt-0" : "max-h-40 opacity-100 mt-4"
+        }`}
     >
       <form onSubmit={handleSubscribe} className="w-full flex flex-col gap-2">
         {/* Honeypot field for bot spam prevention */}
